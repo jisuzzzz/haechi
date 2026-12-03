@@ -36,8 +36,8 @@ test('both packaged hosts discover shared work without claiming it or changing e
   for (const host of ['codex', 'claude']) {
     for (const event of ['SessionStart', 'UserPromptSubmit']) {
       const output = invoke(host, event)
-      if (host === 'codex' && event === 'UserPromptSubmit') {
-        assert.equal(output, undefined, 'unchanged Codex work snapshot is suppressed')
+      if (event === 'UserPromptSubmit') {
+        assert.equal(output, undefined, 'unchanged work snapshot is suppressed')
         continue
       }
       assert.ok(output?.additionalContext, 'A new Git repository needs a recording decision hint')
@@ -65,8 +65,8 @@ test('both packaged hosts discover shared work without claiming it or changing e
   for (const host of ['codex', 'claude']) {
     for (const event of ['SessionStart', 'UserPromptSubmit']) {
       const output = invoke(host, event)
-      if (host === 'codex' && event === 'UserPromptSubmit') {
-        assert.equal(output, undefined, 'unchanged Codex work snapshot is suppressed')
+      if (event === 'UserPromptSubmit') {
+        assert.equal(output, undefined, 'unchanged work snapshot is suppressed')
         continue
       }
       assert.equal(output.hookEventName, event)
@@ -75,7 +75,7 @@ test('both packaged hosts discover shared work without claiming it or changing e
       assert.deepEqual(snapshot.tasks.map(task => [task.id, task.needsAttention]), [['resume-me', true]])
       assert.equal(snapshot.archivedTasks, 1)
       assert.equal(snapshot.attentionTasks, 1)
-      assert.ok(output.additionalContext.includes(join(dist, host, 'tools/work-graph.mjs')))
+      assert.equal(snapshot.tool, join(dist, host, 'tools/work-graph.mjs'))
       assert.equal(readFileSync(path, 'utf8'), before, 'hooks never change or claim a record')
     }
     const shown = spawnSync(process.execPath, [join(dist, host, 'tools/work-graph.mjs'), 'show', 'old-result'], { cwd: repo, encoding: 'utf8' })
