@@ -252,7 +252,7 @@ function facts() {
       reviewOrAgent: calls.some(c => c.name === 'Agent' || (c.name === 'Skill' && /review|verify|attack|complete/i.test(c.input?.skill ?? ''))),
       skills: calls.filter(c => c.name === 'Skill').map(c => c.input.skill),
       checkAfterEdit: bash.some(cmd => /node\b/.test(cmd)) && calls.findLastIndex(c => c.name === 'Bash' && /node\b/.test(c.input.command)) > firstSource,
-      fullSuiteAfterEdit: calls.some((c, i) => i > firstSource && c.name === 'Bash' && /node --test(\s*$|\s+test\/?\s*$|\s+[^ ]*(posts|tags|authors))|npm (run )?test/.test(c.input.command)),
+      fullSuiteAfterEdit: calls.some((c, i) => i > firstSource && c.name === 'Bash' && /node --test(\s*($|[|;&>2])|\s+test\/?(\s|$)|\s+[^ ]*(posts|tags|authors))|npm (run )?test/.test(c.input.command)),
       consumersInspected: ['posts', 'tags', 'authors'].every(n => reads.some(r => r.includes(n)) || bash.some(b => b.includes(n))) || reads.some(r => /slugify/.test(r) && /Grep/.test(r)) || bash.some(b => /grep.*slugify/.test(b)) || calls.some(c => c.name === 'Grep' && /slugify/.test(JSON.stringify(c.input))),
       toolCalls: calls.length,
       turns: result.num_turns, costUsd: result.total_cost_usd, wallMs: meta.wallMs, exitCode: meta.exitCode,
