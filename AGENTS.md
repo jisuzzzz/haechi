@@ -16,7 +16,7 @@ When continuing the Cloud migration, start with `docs/cloud-handoff-2026-10-30.m
 
 ### Git workflow
 
-Use GitHub with `gh`. The default and protected branch is `main`. Name task branches `codex/<slug>`. Use concise imperative English commit subjects. Use Summary, Changes and Validation sections in pull requests. Assign a reviewer only when requested, and enable auto-merge only with user approval.
+Use GitHub with `gh`. The default and protected branch is `main`. Name task branches `<type>/<slug>`, such as `refactor/slim-rules` or `fix/login-redirect`. Use concise imperative English commit subjects. Use Summary, Changes and Validation sections in pull requests. Assign a reviewer only when requested, and enable auto-merge only with user approval.
 
 ## Commit attribution
 
