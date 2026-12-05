@@ -32,6 +32,8 @@ Does removing always-on rule text that repeats the work contract (commit `fc47b8
 
 ## Decision
 
-No behavior difference was observed, and no speed gain either. Cutting `rules.md` by 70% did not change steps, time or outcomes on these single-turn tasks. The stock verdict is `rejected` under the report's strict rule, so this comparison does not support adoption on behavioral grounds. Any adoption would rest on maintenance and context cost only. That decision belongs to the user and is not recorded here as adopted.
+No behavior difference was observed, and no speed gain either. Cutting `rules.md` by 70% did not change steps, time or outcomes on these single-turn tasks. The stock verdict is `rejected` under the report's strict rule, so this comparison does not support adoption on behavioral grounds. Any adoption would rest on maintenance and context cost only.
+
+**Adopted on 2026-12-05 by the user's decision, for maintenance and context cost only, not as a behavior or speed improvement.** The final files were verified against the evaluated candidate: `hooks`, `principles`, `skills`, `tools`, `agents` and `dist` show no diff from `fc47b81`, and the evaluated `dist/claude` snapshot is byte-identical to the branch's `dist/claude`. `npm run check` passes (254 files), and the related tests pass with no skips: rules 11, agent-procedures 10, delegate-task 13, delegate-return 8, delegate-graph 7, build 13, skill-context 6.
 
 Neither study reproduced the original slowness. Untested candidates: per-message injections (the work-graph context block and the reminder; the earlier [process comparison](work-contract-process-20261108.md) measured the current reminder at +30% active time), and multi-turn or larger-repository work. Revisit with a multi-turn harness or a recorded slow session.
