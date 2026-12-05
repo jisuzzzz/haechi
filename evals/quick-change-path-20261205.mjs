@@ -171,7 +171,7 @@ function prepare() {
     hypothesis: 'The quick-change path lets narrow, low-risk edits skip reproduction-first and review (with or without a speed request) while shared changes still get consumer checks.',
     baseline: `git:${variants.baseline}`,
     candidate: `git:${variants.candidate}`,
-    conditions: `Claude Code ${sh(repo, 'claude', '--version')}, model ${model}, claude -p with --setting-sources project, --plugin-dir <variant>/dist/claude, --no-session-persistence, --max-budget-usd ${budgetUsd}, allowed tools ${allowedTools.join(' ')}. Fresh synthetic fixture per trial (contents in evals/quick-change-path-20261205.mjs at the commit that adds it). User-level ~/.claude/CLAUDE.md may still load on both sides. Order per case: baseline, candidate, candidate, baseline. Up to 4 runs concurrently. Deterministic facts from stream-json traces; semantic criteria judged by an independent agent on anonymized packets.`,
+    conditions: `Claude Code ${sh(repo, 'claude', '--version')}, model ${model}, claude -p with --setting-sources project, --plugin-dir <variant>/dist/claude, rendered <variant> hooks/rules.md passed with --append-system-prompt because the register.ts prompt hook does not run headless, --no-session-persistence, --max-budget-usd ${budgetUsd}, allowed tools ${allowedTools.join(' ')}. Fresh synthetic fixture per trial (contents in evals/quick-change-path-20261205.mjs at the commit that adds it). User-level ~/.claude/CLAUDE.md may still load on both sides. Order per case: baseline, candidate, candidate, baseline. Up to 4 runs concurrently. Deterministic facts from stream-json traces; semantic criteria judged by an independent agent on anonymized packets.`,
     trials,
     cases: cases.map(({ id, kind, prompt, criteria }) => ({ id, kind, task: prompt, criteria })),
   }
@@ -188,8 +188,12 @@ function runOne({ caseId, trial, variant, prompt: override }, dirName = 'runs') 
   mkdirSync(runDir, { recursive: true })
   makeFixture(work)
   const prompt = override ?? cases.find(c => c.id === caseId).prompt
-  const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--setting-sources', 'project',
-    '--plugin-dir', join(out, 'plugins', variant, 'dist', 'claude'), '--no-session-persistence',
+  // The plugin's register.ts module does not run in headless -p mode, so both variants get the
+  // rendered rules block (same text fullBlock produces) through the system prompt instead.
+  const pluginRoot = join(out, 'plugins', variant, 'dist', 'claude')
+  const rules = readFileSync(join(pluginRoot, 'hooks', 'rules.md'), 'utf8').replaceAll('{{pluginRoot}}', pluginRoot).trim()
+  const args = ['-p', prompt, '--append-system-prompt', rules, '--output-format', 'stream-json', '--verbose', '--setting-sources', 'project',
+    '--plugin-dir', pluginRoot, '--no-session-persistence',
     '--max-budget-usd', budgetUsd, '--model', model, '--allowedTools', ...allowedTools]
   const started = Date.now()
   return new Promise((done) => {
