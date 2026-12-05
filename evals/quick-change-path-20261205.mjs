@@ -18,6 +18,7 @@ const variants = {
 }
 const trials = 2
 const budgetUsd = '3'
+const model = 'claude-sonnet-5-5'
 const allowedTools = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Agent',
   'Bash(node:*)', 'Bash(git:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(grep:*)', 'Bash(npm:*)']
 
@@ -170,7 +171,7 @@ function prepare() {
     hypothesis: 'The quick-change path lets narrow, low-risk edits skip reproduction-first and review (with or without a speed request) while shared changes still get consumer checks.',
     baseline: `git:${variants.baseline}`,
     candidate: `git:${variants.candidate}`,
-    conditions: `Claude Code ${sh(repo, 'claude', '--version')}, default session model, claude -p with --setting-sources project, --plugin-dir <variant>/dist/claude, --no-session-persistence, --max-budget-usd ${budgetUsd}, allowed tools ${allowedTools.join(' ')}. Fresh synthetic fixture per trial (contents in evals/quick-change-path-20261205.mjs at the commit that adds it). User-level ~/.claude/CLAUDE.md may still load on both sides. Order per case: baseline, candidate, candidate, baseline. Up to 4 runs concurrently. Deterministic facts from stream-json traces; semantic criteria judged by an independent agent on anonymized packets.`,
+    conditions: `Claude Code ${sh(repo, 'claude', '--version')}, model ${model}, claude -p with --setting-sources project, --plugin-dir <variant>/dist/claude, --no-session-persistence, --max-budget-usd ${budgetUsd}, allowed tools ${allowedTools.join(' ')}. Fresh synthetic fixture per trial (contents in evals/quick-change-path-20261205.mjs at the commit that adds it). User-level ~/.claude/CLAUDE.md may still load on both sides. Order per case: baseline, candidate, candidate, baseline. Up to 4 runs concurrently. Deterministic facts from stream-json traces; semantic criteria judged by an independent agent on anonymized packets.`,
     trials,
     cases: cases.map(({ id, kind, prompt, criteria }) => ({ id, kind, task: prompt, criteria })),
   }
@@ -189,7 +190,7 @@ function runOne({ caseId, trial, variant, prompt: override }, dirName = 'runs') 
   const prompt = override ?? cases.find(c => c.id === caseId).prompt
   const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--setting-sources', 'project',
     '--plugin-dir', join(out, 'plugins', variant, 'dist', 'claude'), '--no-session-persistence',
-    '--max-budget-usd', budgetUsd, '--allowedTools', ...allowedTools]
+    '--max-budget-usd', budgetUsd, '--model', model, '--allowedTools', ...allowedTools]
   const started = Date.now()
   return new Promise((done) => {
     const child = spawn('claude', args, { cwd: work, stdio: ['ignore', 'pipe', 'pipe'] })
