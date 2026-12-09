@@ -5,7 +5,7 @@ description: Change structure while preserving external behavior — characteriz
 
 # Restructure without changing behavior
 
-Apply the [common work contract](../../principles/work-contract.md) within the authorized scope. It owns required implementation, verification, review and completion obligations; this skill supplies methods. Use /haechi:delegate for a bounded worker task when independent execution helps. Existing step names below are compatible delegation entry points, not an exclusive workflow state.
+Apply the [common work contract](../../principles/work-contract.md) within the task's scope; this skill adds methods.
 
 ## Methods
 
@@ -20,7 +20,7 @@ Inspect remaining consumers, unused exports and stale documentation. The common 
 
 ## Delegation contracts
 
-These compatible entries identify delegated methods, not an exclusive workflow or a mandatory agent sequence. Packet assembly also supplies the canonical common work contract. The main session fills the named context fields and task-specific acceptance criteria; detailed procedures and principle bodies stay in their referenced files. Entries named like a [shared step](../delegate/references/handoffs.md) use that step's contract and override only the fields they list. `read-only` means repository files remain unchanged; authorized temporary or report outputs must be named separately in `artifactPaths`.
+The block below lists this playbook's delegated steps. [Shared steps](../delegate/references/handoffs.md) explains how entries are merged and what each field means.
 
 ```haechi-handoffs
 {

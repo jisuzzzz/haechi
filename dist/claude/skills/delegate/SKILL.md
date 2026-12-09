@@ -5,7 +5,7 @@ description: Prepare a bounded worker task from the current playbook step, inclu
 
 # Delegate a playbook step
 
-Apply the [common work contract](../../principles/work-contract.md) within this task’s scope. It owns applicable pre-action evidence, product implementation obligations and completion requirements; this skill supplies the method. Current common guidance already delivered or read may be reused.
+Apply the [common work contract](../../principles/work-contract.md) within the task's scope; this skill adds methods.
 
 The main session chooses the step and task scope; the playbook contract selects its required guidance. Use a repository-required agent when specified, otherwise `worker`, in a fresh context. Keep stage decisions, acceptance criteria and integration in the main session. Work directly when splitting adds no value. Parallel workers must not share files or depend on unsettled contracts; use a worktree when isolation is needed, and see [Many independent units](#many-independent-units) below. A read-only instruction alone is not a sandbox: apply permission limits through host controls and report unverified enforcement. This skill does not require running every playbook stage.
 

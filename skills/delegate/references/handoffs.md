@@ -2,6 +2,8 @@
 
 These are the default contracts for steps that several playbooks delegate. A playbook's `haechi-handoffs` entry with the same step name opts into the default and overrides only the fields it names; an entry with another name must be complete. `delegate-task.mjs` merges them and includes this file in the playbook form hash, so a change here makes earlier input forms stale.
 
+Entries in any playbook's block identify delegated methods, not an exclusive workflow or a mandatory agent sequence. Packet assembly also supplies the canonical common work contract. The main session fills the named context fields and task-specific acceptance criteria; detailed procedures and principle bodies stay in their referenced files. `read-only` means repository files remain unchanged; authorized temporary or report outputs must be named separately in `artifactPaths`.
+
 ```haechi-handoffs
 {
   "implement": {

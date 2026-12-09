@@ -5,7 +5,7 @@ description: Compare rendered screens with a supplied design, capture supplied v
 
 # screen-compare
 
-Apply the [common work contract](../../principles/work-contract.md) within this task’s scope. It owns applicable pre-action evidence, product implementation obligations and completion requirements; this skill supplies the method. Current common guidance already delivered or read may be reused.
+Apply the [common work contract](../../principles/work-contract.md) within the task's scope; this skill adds methods.
 
 ## Task boundary
 
