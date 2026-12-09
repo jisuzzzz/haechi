@@ -53,7 +53,6 @@ These are the default contracts for steps that several playbooks delegate. A pla
   },
   "review": {
     "skills": [
-      "verify-work",
       "review-diff",
       "impact-map"
     ],
@@ -83,7 +82,7 @@ These are the default contracts for steps that several playbooks delegate. A pla
   },
   "parity": {
     "skills": [
-      "screen-parity"
+      "screen-compare"
     ],
     "principles": [
       "real-artifact"
@@ -100,7 +99,7 @@ These are the default contracts for steps that several playbooks delegate. A pla
       "loginContext"
     ],
     "completion": [
-      "Return PASS or FAIL against real rendered comparisons and the noise baseline, or BLOCKED."
+      "Use parity mode. Return PASS or FAIL against real rendered comparisons and the noise baseline, or BLOCKED."
     ]
   }
 }

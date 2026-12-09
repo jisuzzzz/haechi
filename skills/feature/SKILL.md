@@ -28,7 +28,7 @@ These compatible entries identify delegated methods, not an exclusive workflow o
   "review": {},
   "design": {
     "skills": [
-      "screen-design"
+      "screen-compare"
     ],
     "principles": [
       "real-artifact"
@@ -44,7 +44,7 @@ These compatible entries identify delegated methods, not an exclusive workflow o
       "loginContext"
     ],
     "completion": [
-      "For a supplied design, return MATCH or MISMATCH with actual rendered comparisons, or BLOCKED with missing evidence."
+      "Use design mode, or variants mode for supplied variant URLs. For a supplied design, return MATCH or MISMATCH with actual rendered comparisons, or BLOCKED with missing evidence."
     ]
   },
   "parity": {}

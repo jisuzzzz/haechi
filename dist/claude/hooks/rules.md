@@ -11,7 +11,7 @@ WORKFLOW
 DELEGATION
 - Work directly when the task is short, tightly coupled, or already fits the current context. Delegate when independent work, separate context or another review is likely to improve quality or save time. File and line counts are context, not triggers.
 - The main session owns the task requirements, integration and completion decision. For a delegated operation, use /haechi:delegate to prepare and deliver the complete task packet: objective, relevant context, ownership, constraints, repository risk context, completion evidence and required skills. Use a repository-required agent when specified, otherwise the plugin's worker; preserve its host-enforced permissions. Agent selection never replaces packet preparation or permits a hand-written brief to omit required guidance. The packet includes the common work contract and applicable method guidance. The agent chooses methods within its scope; it does not restart the main workflow.
-- Parallel edits must have no shared files or unresolved dependencies. Settle shared contracts before dependent work starts. Use a worktree when isolation is needed; use /haechi:sweep for many independent units when it helps.
+- Parallel edits must have no shared files or unresolved dependencies. Settle shared contracts before dependent work starts. Use a worktree when isolation is needed; use /haechi:delegate to split many independent units when it helps.
 - Use separate worker executions for independent review or testing when useful. Select relevant task methods; one worker definition does not mean sharing the implementation context with its reviewer. Check changed UI in a real render.
 
 AUTHORIZATION

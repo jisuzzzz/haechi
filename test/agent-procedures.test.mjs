@@ -23,7 +23,7 @@ test('both distributions have one worker with no preset model, effort or tools',
   assert.equal([...files.keys()].filter(p => p.includes('/agents/')).length, 2)
 })
 
-for (const playbook of ['bug','feature','refactor','review','perf','sweep']) {
+for (const playbook of ['bug','feature','refactor','review','perf','delegate']) {
   test(`${playbook} explicitly defines and delivers each step's complete guidance on both platforms`, async () => {
     const contracts = read(playbook)
     for (const [step, c] of Object.entries(contracts)) {
@@ -72,10 +72,10 @@ test('preview capture cannot be delegated through either distribution', async ()
 })
 
 test('common implementation principles reach every scoped step and method-specific dependencies remain', () => {
- for (const playbook of ['bug','feature','refactor','review','perf','sweep']) for (const [step,contract] of Object.entries(read(playbook))) if (contract.writeScope==='scoped') {
+ for (const playbook of ['bug','feature','refactor','review','perf','delegate']) for (const [step,contract] of Object.entries(read(playbook))) if (contract.writeScope==='scoped') {
   const form=describeStep(root,playbook,step)
   for (const name of commonPrinciples) assert.ok(form.requiredGuidance.principles.includes(name),`${playbook}/${step}: ${name}`)
  }
- assert.deepEqual(read('review').review.skills,['verify-work','review-diff','impact-map'])
+ assert.deepEqual(read('review').review.skills,['review-diff','impact-map'])
  assert.deepEqual(read('perf').audit.checks,['benchmark-checklist'])
 })

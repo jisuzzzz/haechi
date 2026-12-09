@@ -96,8 +96,8 @@ Choose a useful method or describe the task naturally. Existing commands remain 
 
 Focused skills handle particular work:
 
-- [delegate](skills/delegate/SKILL.md) exposes a compact step input form and assembles complete worker guidance into task files, returning only a coordinator receipt. Direct delivery depends on the host; it does not enforce permissions or prove behavior.
-- [spec](skills/spec/SKILL.md) helps establish requirements and acceptance criteria; [preview](skills/preview/SKILL.md) builds and checks UI proposals; [sweep](skills/sweep/SKILL.md) coordinates independent units of work.
+- [delegate](skills/delegate/SKILL.md) exposes a compact step input form and assembles complete worker guidance into task files, returning only a coordinator receipt. It also covers splitting a task into independent units. Direct delivery depends on the host; it does not enforce permissions or prove behavior.
+- [spec](skills/spec/SKILL.md) helps establish requirements and acceptance criteria; [preview](skills/preview/SKILL.md) builds and checks UI proposals.
 - [impact-map](skills/impact-map/SKILL.md), [sibling-path-map](skills/sibling-path-map/SKILL.md), [mutation-check](skills/mutation-check/SKILL.md) and [review-diff](skills/review-diff/SKILL.md) support verification and review; mutation-check also covers strengthening an area's existing tests.
 - [eval](skills/eval/SKILL.md) records workflow failures and compares proposed improvements in fresh contexts before changing active guidance. It runs when relevant to an evaluation task and adds no background memory or global rules. Seed observations are in [evals/failures.md](evals/failures.md).
 - [answer](skills/answer/SKILL.md) shapes choices, problem explanations and concrete scenarios while preserving evidence and useful explanations. [work-graph](skills/work-graph/SKILL.md) keeps minimal shared task state and native session links.
