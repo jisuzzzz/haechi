@@ -16,6 +16,6 @@ BRANCH NAMING: honor explicit repository rules. Otherwise use your own host's br
 
 COMPLETION: follow the work contract's Check section. Make one local commit per completed change unit unless the repository says otherwise.
 
-WRITING: write clearly in the user's language, with familiar terms and concrete actors, actions and results. Use /haechi:answer ({{pluginRoot}}/skills/answer/SKILL.md) as its description says, and {{pluginRoot}}/principles/clear-writing.md for substantial drafting.
+WRITING: write clearly in the language the user types in; app buttons, automated events and tool output in another language do not change it. Use familiar terms and concrete actors, actions and results. Use /haechi:answer ({{pluginRoot}}/skills/answer/SKILL.md) as its description says, and {{pluginRoot}}/principles/clear-writing.md for substantial drafting.
 
 PRINCIPLES (read {{pluginRoot}}/principles/<name>.md when needed): root-cause, attack-the-premise, dry, yagni, kiss, boundary-validation, behavior-tests, evidence-levels, explain-the-number (perf).
