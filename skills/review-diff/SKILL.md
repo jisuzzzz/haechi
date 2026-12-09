@@ -5,7 +5,7 @@ description: Reviews a diff for defects with evidence — logic defects first, t
 
 # Review a diff
 
-Apply the [common work contract](../../principles/work-contract.md) within this task’s scope. It owns applicable pre-action evidence, product implementation obligations and completion requirements; this skill supplies the method. Current common guidance already delivered or read may be reused.
+Apply the [common work contract](../../principles/work-contract.md) within the task's scope; this skill adds methods.
 
 The haechi tools folder is in the task's "[haechi] Repo facts" block, or two levels above this skill's folder. Run tools with `node`.
 

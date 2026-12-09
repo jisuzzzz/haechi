@@ -5,7 +5,7 @@ description: Measure performance — baseline and bottleneck first, user-picked 
 
 # Measure and audit performance
 
-Apply the [common work contract](../../principles/work-contract.md) within the authorized scope. It owns required implementation, verification, review and completion obligations; this skill supplies methods. Use /haechi:delegate for a bounded worker task when independent execution helps. Existing step names below are compatible delegation entry points, not an exclusive workflow state.
+Apply the [common work contract](../../principles/work-contract.md) within the task's scope; this skill adds methods.
 
 The main session runs these steps. Scope, delegation, authorization and completion requirements are in the session rules; this file adds only what is specific to performance. Principle files are two levels above this skill's folder (`<this skill's folder>/../../principles/<name>.md`): read **explain-the-number** before step 3 and **benchmark-checklist** before step 5. The haechi tools folder is two levels above this skill's folder (`<this skill's folder>/../../tools/`); run tools with `node`.
 
@@ -19,12 +19,7 @@ Define the number and the rule that decides success. Example: "p50 time from ope
 
 Resolve measurement paths from repository instructions and conventions. Read `notesDir` from `~/.haechi/user.json`. Ask for any paths needed for this measurement that remain unresolved. Save personal preferences only when requested.
 
-| What | Where |
-|---|---|
-| Measurement record: pre-registration, then problem, method, result, interpretation, next; environment, verdict table, excluded rows, raw-data path, variant hashes | Repository measurement folder, committed |
-| One-line conclusion and baseline numbers | the area's main doc — committed |
-| Rejected idea / open issue | Repository rejection or issue record, committed |
-| Raw data and harness | `<notesDir>/perf-runs/<topic>` — never the scratchpad or a worktree that will be deleted |
+Where each record and the raw data go, and the rejected-idea entry format, are in [records](references/records.md).
 
 ## Steps
 
@@ -41,23 +36,8 @@ Resolve measurement paths from repository instructions and conventions. Read `no
    Leave: raw data in `<notesDir>/perf-runs/<topic>`.
 9. **Audit.** Delegate to a separate worker using /haechi:audit-experiment with the pre-registration, raw data and the conclusion you want to draw. It re-aggregates and rates each claim supported, weak or invalid.
 10. **Adopt.** The experiment code is reference only. Apply the common work contract to the authorized product change; use feature/refactor methods where useful and retain settled requirements. The implementer may read the experiment diff for direction; never cherry-pick or merge it. Include a short confirmation measurement on the real code in the evidence. A marker string left in the final diff means not done.
-11. **Or reject.** Add an entry to `perf.rejected` in the format below.
+11. **Or reject.** Add an entry to `perf.rejected` in the [rejected-idea format](references/records.md#rejected-idea-entry-format).
 12. **Record and correct.** Freeze the measurement record. Put the one-line conclusion and the baseline numbers in the area's main doc. Find docs this result contradicts and fix them.
-
-## Rejected-idea entry format
-
-`rejected-staleness.mjs` parses exactly this. Each entry starts with a `## ` heading and has no other `## ` line inside it. Each key is one line, written `Key: value` — no bullets, no bold. Required keys: `Base` (a commit in the current branch's history), `Paths` (comma-separated, each must exist at Base or now), `Revisit when`. Optional: `Dependencies` (comma-separated `name@version`, version required), plus free-text keys such as `Tried`, `Result`, `Data`. An entry that breaks these rules is reported `invalid` with the reason — fix the entry.
-
-```markdown
-## Virtualize the order list
-Base: 3f2a91c
-Paths: src/orders/OrderList.tsx, src/orders/useOrders.ts
-Dependencies: react-window@1.8.9
-Tried: windowed rendering of rows
-Result: p50 first row 410 → 395 ms, inside noise (±30 ms)
-Data: 5,000-order fixture
-Revisit when: the list passes 20,000 rows or react-window 2 ships
-```
 
 ## No measurement tool in the repo
 
@@ -69,7 +49,7 @@ The auditor's "supported" verdict, plus the numbers, round count, scope (which c
 
 ## Delegation contracts
 
-These compatible entries identify delegated methods, not an exclusive workflow or a mandatory agent sequence. Packet assembly also supplies the canonical common work contract. The main session fills the named context fields and task-specific acceptance criteria; detailed procedures and principle bodies stay in their referenced files. `read-only` means repository files remain unchanged; authorized temporary or report outputs must be named separately in `artifactPaths`.
+The block below lists this playbook's delegated steps. [Shared steps](../delegate/references/handoffs.md) explains how entries are merged and what each field means.
 
 ```haechi-handoffs
 {

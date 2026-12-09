@@ -5,7 +5,7 @@ description: Establish the problem, scope, expected behavior and acceptance crit
 
 # Write a spec
 
-Apply the [common work contract](../../principles/work-contract.md) within this task’s scope. It owns applicable pre-action evidence, product implementation obligations and completion requirements; this skill supplies the method. Current common guidance already delivered or read may be reused.
+Apply the [common work contract](../../principles/work-contract.md) within the task's scope; this skill adds methods.
 
 Only the main session runs this skill. Subagents cannot ask the user anything, so they never write a spec; they report open questions to you.
 
