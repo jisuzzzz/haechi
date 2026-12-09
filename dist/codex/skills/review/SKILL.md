@@ -36,39 +36,10 @@ Every defect has `file:line` and a scenario (input or state, then the wrong resu
 
 ## Delegation contracts
 
-These compatible entries identify delegated methods, not an exclusive workflow or a mandatory agent sequence. Packet assembly also supplies the canonical common work contract. The main session fills the named context fields and task-specific acceptance criteria; detailed procedures and principle bodies stay in their referenced files. `read-only` means repository files remain unchanged; authorized temporary or report outputs must be named separately in `artifactPaths`.
+These compatible entries identify delegated methods, not an exclusive workflow or a mandatory agent sequence. Packet assembly also supplies the canonical common work contract. The main session fills the named context fields and task-specific acceptance criteria; detailed procedures and principle bodies stay in their referenced files. Entries named like a [shared step](../delegate/references/handoffs.md) use that step's contract and override only the fields they list. `read-only` means repository files remain unchanged; authorized temporary or report outputs must be named separately in `artifactPaths`.
 
 ```haechi-handoffs
 {
-  "review": {
-    "skills": [
-      "verify-work",
-      "review-diff",
-      "impact-map"
-    ],
-    "principles": [
-      "evidence-levels",
-      "behavior-tests"
-    ],
-    "checks": [
-      "agent-defects",
-      "sibling-paths",
-      "dry",
-      "yagni",
-      "kiss"
-    ],
-    "writeScope": "read-only",
-    "contextRequired": [
-      "repository",
-      "requirements",
-      "base",
-      "changedFiles",
-      "priorEvidence"
-    ],
-    "completion": [
-      "Report concrete defects with expected and observed behavior and affected consumers.",
-      "Distinguish passing checks, failures, missing proof and unresolved expectations."
-    ]
-  }
+  "review": {}
 }
 ```

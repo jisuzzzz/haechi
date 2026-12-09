@@ -9,7 +9,7 @@ import { deliverCodexContext } from './codex-context-delivery.mjs'
 interface Selection { skill: string; task: string; source: 'user' }
 interface HookInput { session_id?: string; cwd?: string; prompt?: unknown; source?: string }
 
-const primary = new Set(['feature', 'bug', 'refactor', 'perf', 'review', 'test-hardening'])
+const primary = new Set(['feature', 'bug', 'refactor', 'perf', 'review'])
 export const select = (previous: Selection | null, prompt: unknown): Selection | null => {
   if (typeof prompt !== 'string') return previous
   const match = prompt.trim().match(/^\/haechi:([a-z-]+)(?:\s+([\s\S]*))?$/)

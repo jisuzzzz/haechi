@@ -9,7 +9,7 @@ import { deliverCodexContext } from './codex-context-delivery.mjs'
 
 
 
-const primary = new Set(['feature', 'bug', 'refactor', 'perf', 'review', 'test-hardening'])
+const primary = new Set(['feature', 'bug', 'refactor', 'perf', 'review'])
 export const select = (previous                  , prompt         )                   => {
   if (typeof prompt !== 'string') return previous
   const match = prompt.trim().match(/^\/haechi:([a-z-]+)(?:\s+([\s\S]*))?$/)

@@ -168,3 +168,19 @@ test('assemble CLI saves full artifacts once, emits only receipt and never overw
  write(root,'principles/proof.md','# Proof\n## Do\nChanged requirement\n## Check\nFind gaps.\n')
  assert.throws(()=>renderPacket(root,JSON.parse(original)),/does not match/)
 })
+test('a playbook entry uses the shared step contract and overrides only listed fields',t=>{
+ const root=fixture(t),c={skills:['check'],principles:['proof'],checks:[],writeScope:'read-only',contextRequired:['repository','base'],completion:['Shared completion']}
+ write(root,'skills/delegate/references/handoffs.md','# Shared\n```haechi-handoffs\n'+JSON.stringify({shared:c})+'\n```\n')
+ write(root,'skills/review/SKILL.md','# Review\n```haechi-handoffs\n'+JSON.stringify({shared:{contextRequired:['repository','reproduction']},partial:{writeScope:'read-only'}})+'\n```\n')
+ const form=describeStep(root,'review','shared')
+ assert.deepEqual(Object.keys(form.input.context),['repository','reproduction'])
+ assert.deepEqual(form.requiredGuidance.skills,['check'])
+ assert.deepEqual(form.requiredCompletion,['Shared completion',commonCompletion])
+ const input={...brief(),step:'shared',playbookSha256:form.input.playbookSha256,context:{repository:'Commands',reproduction:'Failing run'}}
+ const packet=preparePacket(root,input);assert.equal(packet.contract.skills[0],'check')
+ assert.throws(()=>describeStep(root,'review','partial'),/skills: expected/)
+ write(root,'skills/delegate/references/handoffs.md','# Shared\n```haechi-handoffs\n'+JSON.stringify({shared:{...c,completion:['Changed']}})+'\n```\n')
+ assert.notEqual(describeStep(root,'review','shared').input.playbookSha256,form.input.playbookSha256)
+ assert.throws(()=>preparePacket(root,input),/Playbook changed/)
+ assert.throws(()=>renderPacket(root,packet),/Playbook changed/)
+})
