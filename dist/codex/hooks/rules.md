@@ -12,7 +12,7 @@ AUTHORIZATION
 - Ask when an unresolved choice materially changes the requested outcome, scope or an established contract. Resolve facts from the repo first; make reversible choices within scope and state consequential assumptions. Ask when progress needs missing information, not because of a fixed number of failed attempts.
 - An opinion request is not permission to edit. Subagents report open questions to the main agent instead of asking the user.
 
-BRANCH NAMING: honor explicit repository rules. Otherwise use your own host's branch prefix when it sets one (Claude Code `claude/`, Codex `codex/`; never another host's), or `{type}/{slug}` if none exists. Do not infer naming conventions from branch history.
+BRANCH NAMING: honor explicit repository rules. Otherwise use your own host's branch prefix when it sets one, or `{type}/{slug}` if none exists. Do not infer naming conventions from branch history.
 
 COMPLETION: follow the work contract's Check section. Make one local commit per completed change unit unless the repository says otherwise.
 
