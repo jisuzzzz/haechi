@@ -1,11 +1,11 @@
 ---
 name: review-diff
-description: Reviews a diff for defects with evidence — logic defects first, then quality, with three verdict buckets. Use for /haechi:review-diff, when the main session reviews its own or a subagent's change, or when the verifier runs.
+description: Reviews a diff for defects with evidence — logic defects first, then quality, with three verdict buckets. Use for /haechi:review-diff, when the main session reviews its own or a subagent's change, or when an independent verifier checks a completed delegated task against its requirements and shared contracts.
 ---
 
 # Review a diff
 
-Apply the [common work contract](../../principles/work-contract.md) within this task’s scope. It owns applicable pre-action evidence, product implementation obligations and completion requirements; this skill supplies the method. Current common guidance already delivered or read may be reused.
+Apply the [common work contract](../../principles/work-contract.md) within the task's scope; this skill adds methods.
 
 The haechi tools folder is in the task's "[haechi] Repo facts" block, or two levels above this skill's folder. Run tools with `node`.
 
@@ -28,6 +28,18 @@ An implementer's summary is a claim to check, not a substitute for the request. 
 For UI changes, apply the rubric's component reuse check and inspect both behavior-test evidence and the final rendered comparison against the selected design reference. Keep those verification results separate; missing visual evidence leaves that outcome unverified even when tests pass.
 
 To raise a claim's evidence, write a repro script in a temporary folder **outside the repository** and run it. Never edit, create or delete files in the repository.
+
+## Independent verifier
+
+When you are a verifier spawned to check a completed delegated task, your main job is still to find where the changed code gives a wrong result. Agent reports are claims, not evidence. Never commit, stash, checkout or reset. Compare the conditions you established from the original sources with the brief's acceptance criteria and flag omissions or contradictions. Then add these task-level checks:
+
+- **Required outcomes.** Match the brief's required behavior and unchanged contracts to executed checks on the final change, reading the assertions or interaction evidence and expected versus observed result. A worker's claim, test name or absence of findings is not a passing behavior check. Report gaps without inventing extra requirements.
+- **Failing tests.** For each, decide from the spec whether the implementation or the test is wrong and say which agent fixes it. A test asserting behavior the spec does not define is an open question.
+- **Weak tests.** Judge the implementer's and tester's tests with the behavior-tests check; a test that would still pass with the behavior broken is a quality defect.
+- **Shared contracts.** When the brief names a contract between implementers (types, props, schemas), check every consumer uses it as its owner defined it — names, optional versus required, units, call order. A mismatch is a defect citing both sides.
+- **Parallel units.** Review the whole task once, after every unit is done, and look for defects between units as well as inside them.
+
+Do not score.
 
 ## Three buckets
 

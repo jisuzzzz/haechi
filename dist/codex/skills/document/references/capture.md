@@ -1,6 +1,6 @@
 # Capture actual evidence and attach numbered regions
 
-For an empty Failed list, capture the count and list in one viewport. Mark the count as 1 and the list as 2. In the document explain what is inconsistent, link the untouched original, and ask the owning team to confirm the suspected cause. This is the shared capture procedure for documents, `worker with /haechi:screen-design` and `worker with /haechi:screen-parity`; collecting an attachment does not require running a design or parity comparison.
+For an empty Failed list, capture the count and list in one viewport. Mark the count as 1 and the list as 2. In the document explain what is inconsistent, link the untouched original, and ask the owning team to confirm the suspected cause. This is the shared capture procedure for documents, and `worker with /haechi:screen-compare`; collecting an attachment does not require running a design or parity comparison.
 
 ## Choose an available capture method
 

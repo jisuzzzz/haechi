@@ -13,14 +13,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${PLUGIN_ROOT}/tools/skill-context.mjs SessionStart"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "node ${PLUGIN_ROOT}/tools/work-graph-context.mjs SessionStart"
           }
         ]
@@ -32,14 +24,6 @@
           {
             "type": "command",
             "command": "node ${PLUGIN_ROOT}/hooks/inject.mjs UserPromptSubmit"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node ${PLUGIN_ROOT}/tools/skill-context.mjs UserPromptSubmit"
           }
         ]
       },

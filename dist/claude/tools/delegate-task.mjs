@@ -67,17 +67,30 @@ export function validateBrief(brief       ) {
   }
 }
 
+const sharedPath = 'skills/delegate/references/handoffs.md'
+const handoffs = (source        , path        ) => {
+  const blocks = [...source.matchAll(/^```haechi-handoffs\r?\n([\s\S]*?)^```\s*$/gm)]
+  if (blocks.length !== 1) throw new Error(`${path}: expected one haechi-handoffs block`)
+  const contracts = JSON.parse(blocks[0][1])
+  object(contracts, 'contracts')
+  return contracts
+}
+
 function loadContract(pluginRoot        , playbookName        , step        ) {
   if (!nonempty(playbookName) || !names.test(playbookName) || !nonempty(step) || !names.test(step)) throw new Error('Invalid playbook or step')
   const root = realpathSync(pluginRoot)
   const playbookPath = `skills/${playbookName}/SKILL.md`
   const playbook = readFileSync(pathInRoot(root, playbookPath), 'utf8')
-  const blocks = [...playbook.matchAll(/^```haechi-handoffs\r?\n([\s\S]*?)^```\s*$/gm)]
-  if (blocks.length !== 1) throw new Error(`${playbookPath}: expected one haechi-handoffs block`)
-  const contracts = JSON.parse(blocks[0][1])
-  object(contracts, 'contracts')
+  const contracts = handoffs(playbook, playbookPath)
   if (!Object.hasOwn(contracts, step)) throw new Error(`Unknown playbook step: ${step}; available: ${Object.keys(contracts).join(', ')}`)
-  const contract = contracts[step]
+  // A playbook entry overrides fields of the shared step with the same name; other steps are complete.
+  let shared = ''
+  try { shared = readFileSync(pathInRoot(root, sharedPath), 'utf8') } catch (error) {
+    if ((error                         ).code !== 'ENOENT') throw error
+  }
+  const defaults = shared ? handoffs(shared, sharedPath) : {}
+  object(contracts[step], 'contract')
+  const contract = { ...(Object.hasOwn(defaults, step) ? defaults[step] : {}), ...contracts[step] }
   allowedKeys(contract, ['skills','principles','checks','writeScope','contextRequired','completion'], 'contract')
   for (const key of ['skills','principles','checks','contextRequired','completion']         ) list(contract[key], key, ['principles','checks'].includes(key))
   if (!['read-only','scoped'].includes(contract.writeScope)) throw new Error('Invalid contract writeScope')
@@ -94,7 +107,8 @@ function loadContract(pluginRoot        , playbookName        , step        ) {
     checks: unique(['work-contract', ...references, ...contract.checks]),
     completion: unique([...contract.completion, 'Apply principles/work-contract.md#Check to the assigned scope and report the required evidence and gaps.']),
   }
-  return { root, contract: effective, playbookSource: { path: playbookPath, sha256: digest(playbook) } }
+  // The form hash covers shared steps too, so a changed default contract makes old forms stale.
+  return { root, contract: effective, playbookSource: { path: playbookPath, sha256: digest(shared ? `${playbook}\0${shared}` : playbook) } }
 }
 
 // Coordinator view: task input and acceptance contract, never worker procedure bodies.

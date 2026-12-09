@@ -34,7 +34,7 @@ export function markCodexCompaction(input           , dataDir        ) {
 }
 
 export function deliverCodexContext(
-  component                                 ,
+  component                   ,
   event        ,
   input           ,
   dataDir        ,

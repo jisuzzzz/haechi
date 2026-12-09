@@ -1,13 +1,13 @@
 ---
 name: delegate
-description: Prepare a bounded worker task from the current playbook step, including required context and complete skill bodies. Use when the main session delegates implementation, testing, review, screen checks, measurement or audit; not a separate end-to-end workflow.
+description: Prepare a bounded worker task from the current playbook step, including required context and complete skill bodies, and split a task into independent units when that helps. Use when the main session delegates implementation, testing, review, screen checks, measurement or audit, or runs many independent units; not a separate end-to-end workflow.
 ---
 
 # Delegate a playbook step
 
-Apply the [common work contract](../../principles/work-contract.md) within this task’s scope. It owns applicable pre-action evidence, product implementation obligations and completion requirements; this skill supplies the method. Current common guidance already delivered or read may be reused.
+Apply the [common work contract](../../principles/work-contract.md) within the task's scope; this skill adds methods.
 
-The main session chooses the step and task scope; the playbook contract selects its required guidance. Use a repository-required agent when specified, otherwise `worker`, in a fresh context. Keep stage decisions, acceptance criteria and integration in the main session. Work directly when splitting adds no value. Parallel workers must not share files or depend on unsettled contracts; use a worktree when isolation is needed and /haechi:sweep for many independent units. A read-only instruction alone is not a sandbox: apply permission limits through host controls and report unverified enforcement. This skill does not require running every playbook stage.
+The main session chooses the step and task scope; the playbook contract selects its required guidance. Use a repository-required agent when specified, otherwise `worker`, in a fresh context. Keep stage decisions, acceptance criteria and integration in the main session. Work directly when splitting adds no value. Parallel workers must not share files or depend on unsettled contracts; use a worktree when isolation is needed, and see [Many independent units](#many-independent-units) below. A read-only instruction alone is not a sandbox: apply permission limits through host controls and report unverified enforcement. This skill does not require running every playbook stage.
 
 Repository agent selection does not replace this packet procedure: an `implementer`, `tester` or `verifier` still receives the selected step's complete guidance. Preserve repository scope and host-enforced permissions; report conflicting instructions before dependent work instead of silently omitting guidance or widening permissions. This applies to delegated haechi playbook steps, not every repository agent invocation.
 
@@ -21,3 +21,20 @@ Repository agent selection does not replace this packet procedure: an `implement
 7. Check the returned packet identifier, actual edits and evidence against the original brief. Independently review the result when useful using a new worker execution. A matching identifier or integrity check is not proof the instructions were followed or behavior passed. Missing, failed or mismatched evidence remains unverified/failed as appropriate. The main session reconciles the review's per-outcome results with the original requirements before deciding completion and the next playbook step; review completion alone does not verify the requested behavior.
 
 The helper is portable across Claude and Codex and does not spawn an agent or change settings. Only `assemble` writes the explicitly requested task artifacts; legacy `prepare` and `render` remain available. Optional references are not automatically included. Hooks supply repository facts and do not enforce this handoff.
+
+## Many independent units
+
+Split a task into units only when independence or separate context clearly helps; keep tightly coupled work together. Different files or failures can share one cause, so check that before splitting. Editing units must not write the same files at the same time; read-only units may share context but answer distinct questions. Order units by dependency, then by risk. Preview the cost when it affects the user's decision, and ask before substantial work outside the current authorization.
+
+Write each unit's brief from the original acceptance conditions, exact values and shared contracts; a shorter brief must not narrow the request. Use the unit's own playbook step, or this skill's steps below when no playbook fits. Review each unit as it finishes. Editing units get one local commit per completed, reviewed unit; read-only units return findings without edits or commits. To resume, reuse findings from the conversation and read `git log` for completed units; create a progress file only when the task needs one. Report completed units, remaining units and why.
+
+These entries use the [shared steps](references/handoffs.md) unchanged.
+
+```haechi-handoffs
+{
+  "implement": {},
+  "attack": {},
+  "review": {},
+  "parity": {}
+}
+```

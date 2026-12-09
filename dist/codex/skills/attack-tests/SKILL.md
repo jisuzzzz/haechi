@@ -5,7 +5,7 @@ description: Attack an implemented change with adversarial tests and mutation ch
 
 # attack-tests
 
-Apply the [common work contract](../../principles/work-contract.md) within this task’s scope. It owns applicable pre-action evidence, product implementation obligations and completion requirements; this skill supplies the method. Current common guidance already delivered or read may be reused.
+Apply the [common work contract](../../principles/work-contract.md) within the task's scope; this skill adds methods.
 
 ## Task boundary
 
