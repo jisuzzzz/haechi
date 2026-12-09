@@ -47,12 +47,12 @@ function fixture(t) {
 
 test('Codex delivers changed context and restores all components after compaction or resume', async t => {
   const { repo, makeRepo, invoke } = fixture(t)
-  assert.equal(Object.values(config).flatMap(groups => groups.flatMap(group => group.hooks)).length, 8)
+  assert.equal(Object.values(config).flatMap(groups => groups.flatMap(group => group.hooks)).length, 6)
   const start = await invoke('UserPromptSubmit', { prompt: '/haechi:feature Keep the output' })
   assert.match(start[0], /Workflow rules/)
-  assert.match(start[1], /Keep the output/)
-  assert.equal(JSON.parse(start[2].split('\n')[1]).version, 0)
-  const silent = [undefined, undefined, undefined]
+  assert.equal(JSON.parse(start[1].split('\n')[1]).version, 0)
+  assert.ok(start.every(text => !text?.includes('Keep the output')), 'slash commands are not stored as selection context')
+  const silent = [undefined, undefined]
   assert.deepEqual(await invoke('UserPromptSubmit'), silent)
   assert.deepEqual(await invoke('SessionStart', { source: 'resume' }, true), start)
   assert.deepEqual(await invoke('UserPromptSubmit'), silent)
@@ -60,16 +60,13 @@ test('Codex delivers changed context and restores all components after compactio
   assert.deepEqual(await invoke('UserPromptSubmit'), start)
   assert.deepEqual(await invoke('UserPromptSubmit'), silent)
 
-  const change = await invoke('UserPromptSubmit', { prompt: '/haechi:review Check the output' })
-  assert.equal(change[0], undefined)
-  assert.match(change[1], /Check the output/)
-  assert.equal(change[2], undefined)
+  assert.deepEqual(await invoke('UserPromptSubmit', { prompt: '/haechi:review Check the output' }), silent)
   execFileSync(process.execPath, [tool, 'create'], { cwd: repo, input: JSON.stringify({
     expectedVersion: 0, id: 'new-work', title: 'Review shared output', goal: 'Check delivery', acceptance: ['Output preserved'],
   }) })
   const work = await invoke('UserPromptSubmit')
-  assert.deepEqual(work.slice(0, 2), [undefined, undefined])
-  assert.match(work[2], /new-work/)
+  assert.equal(work[0], undefined)
+  assert.match(work[1], /new-work/)
   const subagent = await invoke('SubagentStart')
   assert.match(subagent[0], /repository instructions and execution details supplied in the task packet/)
   assert.deepEqual(await invoke('UserPromptSubmit'), silent)
@@ -77,18 +74,13 @@ test('Codex delivers changed context and restores all components after compactio
   const other = makeRepo('other')
   const switched = await invoke('UserPromptSubmit', { cwd: other })
   assert.match(switched[0], /Workflow rules/)
-  assert.equal(switched[1], undefined)
-  assert.doesNotMatch(switched[2], /new-work/)
+  assert.doesNotMatch(switched[1], /new-work/)
   const returned = await invoke('UserPromptSubmit')
   assert.match(returned[0], /Workflow rules/)
-  assert.match(returned[1], /Check the output/)
-  assert.match(returned[2], /new-work/)
+  assert.match(returned[1], /new-work/)
   const fresh = await invoke('UserPromptSubmit', { session_id: 'second' })
   assert.match(fresh[0], /Workflow rules/)
-  assert.equal(fresh[1], undefined)
-  assert.match(fresh[2], /new-work/)
-  assert.deepEqual(await invoke('UserPromptSubmit', { prompt: '/haechi:context clear' }), silent)
-  assert.equal((await invoke('SessionStart'))[1], undefined)
+  assert.match(fresh[1], /new-work/)
 })
 
 test('Codex ignores retired settings and falls back when the cache is unusable', async t => {

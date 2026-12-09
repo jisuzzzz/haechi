@@ -34,7 +34,7 @@ export function markCodexCompaction(input: HookInput, dataDir: string) {
 }
 
 export function deliverCodexContext(
-  component: 'rules' | 'selection' | 'graph',
+  component: 'rules' | 'graph',
   event: string,
   input: HookInput,
   dataDir: string,

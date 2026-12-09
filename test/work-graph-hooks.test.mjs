@@ -20,7 +20,6 @@ test('both packaged hosts discover shared work without claiming it or changing e
     const plugin = join(dist, host)
     const config = JSON.parse(readFileSync(join(plugin, 'hooks/hooks.json'), 'utf8'))
     const commands = config.hooks[event].flatMap((group) => group.hooks)
-    assert.ok(commands.some((hook) => hook.command.includes('skill-context.mjs')))
     const hooks = commands.filter((hook) => hook.command.includes('work-graph-context.mjs'))
     assert.equal(hooks.length, 1)
     const command = hooks[0].command.replace(/\$\{(?:CLAUDE_)?PLUGIN_ROOT\}/g, plugin)

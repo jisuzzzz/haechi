@@ -152,19 +152,6 @@ npm run check
 
 Open a pull request for your changes. The [design notes](docs/design.md) explain the architecture; the [verification scope decision](docs/verification-scope.md) records earlier verification changes and limits.
 
-## Session context
-
-<details>
-<summary>How an explicitly selected playbook is remembered</summary>
-
-Starting a prompt with `/haechi:feature <task>` (or `bug`, `refactor`, `perf`, `review`) remembers that selection within the session and working directory. Follow-up prompts and resumed or compacted sessions receive a reminder. Supporting skills such as `/haechi:preview` and `/haechi:spec` leave the selection intact and can also be used on their own. Product UI implementation uses the selected design reference and inherits the common work contract's tests, rendered comparison and component reuse review. The stored command is a user preference, not an exclusive workflow or proof of completed work.
-
-A new primary command replaces the selection. Use `/haechi:context clear` when a task is finished, cancelled or replaced; natural-language task changes are not classified automatically. A new session has no selection.
-
-This records user intent, not skill execution, progress or permission to edit. Persistence requires the host to deliver the literal command in `UserPromptSubmit.prompt`, together with `session_id` and `cwd`. Hosts that consume slash commands before this event cannot persist the selection through this mechanism. Local hook payload tests do not establish live host compatibility.
-
-</details>
-
 ## License
 
 MIT. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for attribution.
