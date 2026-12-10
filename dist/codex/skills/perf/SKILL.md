@@ -7,9 +7,9 @@ description: Measure performance — baseline and bottleneck first, user-picked 
 
 Apply the [common work contract](../../principles/work-contract.md) within the task's scope; this skill adds methods.
 
-The main session runs these steps. Scope, delegation, authorization and completion requirements are in the session rules; this file adds only what is specific to performance. Principle files are two levels above this skill's folder (`<this skill's folder>/../../principles/<name>.md`): read **explain-the-number** before step 3 and **benchmark-checklist** before step 5. The haechi tools folder is two levels above this skill's folder (`<this skill's folder>/../../tools/`); run tools with `node`.
+The main session runs these steps. Principle files are two levels above this skill's folder (`<this skill's folder>/../../principles/<name>.md`): read **explain-the-number** before step 3 and **benchmark-checklist** before step 5. The haechi tools folder is two levels above this skill's folder (`<this skill's folder>/../../tools/`); run tools with `node`.
 
-Start only on an explicit request to measure or speed something up. "It feels slow" alone: clarify whether measurement is requested or ordinary mismatch investigation is needed.
+"It feels slow" alone: clarify whether measurement is requested or ordinary mismatch investigation is needed.
 
 ## Task focus
 

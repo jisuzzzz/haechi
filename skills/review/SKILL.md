@@ -18,13 +18,13 @@ Review without code edits. The easy mistake is fixing what you find during the r
 1. **Pick the mode.**
    - Diff review (default): a merge request, a branch against its base, or uncommitted changes.
    - Area review: existing code with no diff, for example "review `src/orders`". Inspect the target and relevant consumers for defects, risks and evidence-backed quality improvements. Separate improvement suggestions from proven defects; taste alone is not a finding.
-2. **Establish scope.** Read the target and its intent from the request, merge request description or commit messages. Report unresolved product expectations rather than deciding them yourself. Ask only when unresolved intent would materially change the review; continue independent checks.
+2. **Establish scope.** Read the target and its intent from the request, merge request description or commit messages. Report unresolved product expectations rather than deciding them yourself.
 3. **Set the focus.** Default: logic defects, excess (code that does more than needed), sensitive data and safety. If the user names a focus, use that instead.
 4. **Run.**
    - Diff review: use /haechi:review-diff. Use a separate verifier worker with /haechi:review-diff through /haechi:delegate when risk or separate context makes independent review useful. File and line counts may help estimate scope but do not decide delegation.
    - Area review: use the [code quality rubric](references/code-quality.md) alongside logic review. A base or diff is not required; inspect the target, its dependencies, consumers and relevant tests. Use review-diff's evidence and reporting rules, but skip diff-specific commands and do not invent a change history. Review directly unless independent areas benefit from separate context; then split it with /haechi:delegate into read-only units with the same area scope. Read-only units produce findings, never commits.
 5. **Report.** Follow /haechi:review-diff's report rules. The working tree stays unchanged — `git status` shows nothing new from the review.
-6. **Follow-up.** Fix nothing during the review. The user decides what to fix; authorized fixes follow the common work contract and relevant repair, implementation or restructuring methods. Posting merge request comments or filing issues is on the ask list.
+6. **Follow-up.** The user decides what to fix; authorized fixes follow the common work contract and relevant repair, implementation or restructuring methods. Posting merge request comments or filing issues is on the ask list.
 
 ## Optional: are the tests strong enough?
 
