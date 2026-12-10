@@ -7,7 +7,7 @@ description: Reproduce a defined mismatch, trace the first wrong decision and ch
 
 Apply the [common work contract](../../principles/work-contract.md) within the task's scope; this skill adds methods.
 
-Use the [root-cause](../../principles/root-cause.md) and [failing-test-first](../../principles/failing-test-first.md) guidance when tracing and pinning a defect.
+Use the [root-cause](../../principles/root-cause.md) guidance when tracing a defect.
 
 ## Task focus
 
