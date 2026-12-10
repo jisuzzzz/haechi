@@ -6,18 +6,20 @@
 //   node evals/bug-steps-20261210.mjs smoke      confirm the plugin slash command loads headless (not a trial)
 //   node evals/bug-steps-20261210.mjs run        8 trials, resumable
 //   node evals/bug-steps-20261210.mjs facts      trace facts and anonymized judge packets
+// Add --recheck to any mode for the follow-up comparison: same variants and cases, 4 trials each, in evals/bug-steps-recheck-20261210/.
 // Output goes to the ignored folder evals/bug-steps-20261210/.
 import { execFileSync, spawn } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const repo = resolve(import.meta.dirname, '..')
-const out = join(repo, 'evals', 'bug-steps-20261210')
+const recheck = process.argv.includes('--recheck')
+const out = join(repo, 'evals', recheck ? 'bug-steps-recheck-20261210' : 'bug-steps-20261210')
 const variants = {
   baseline: 'f8ccb6b8afaad512fef97e543f9f89a51b5f7f06',
   candidate: 'ebb500c1fb1fbcf552af5b4f52cb222a759e33b1',
 }
-const trials = 2
+const trials = recheck ? 4 : 2
 const budgetUsd = '4'
 const model = 'claude-sonnet-5-5'
 const allowedTools = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Agent',
@@ -132,7 +134,7 @@ function prepare() {
   if (existsSync(join(out, 'plan.json'))) throw Error('plan.json already exists; a changed plan needs a new folder')
   extractPlugins()
   const plan = {
-    hypothesis: 'Folding the bug pin step into reproduction and dropping the separate challenge step keeps failing-test-first, sibling coverage and test strength while cutting time and cost.',
+    hypothesis: (recheck ? 'Recheck of the rejected 2026-12-10 comparison with more trials: ' : '') + 'Folding the bug pin step into reproduction and dropping the separate challenge step keeps failing-test-first, sibling coverage and test strength while cutting time and cost.',
     baseline: `git:${variants.baseline}`,
     candidate: `git:${variants.candidate}`,
     conditions: `Claude Code ${sh(repo, 'claude', '--version')}, model ${model} for the main and any subagents, claude -p with --setting-sources project, --plugin-dir <variant>/dist/claude, rendered <variant> hooks/rules.md passed with --append-system-prompt (the prompt hook module does not run headless), --no-session-persistence, --max-budget-usd ${budgetUsd}, allowed tools ${allowedTools.join(' ')}. Fresh synthetic fixture per trial (contents in evals/bug-steps-20261210.mjs at the commit that adds it). User-level ~/.claude/CLAUDE.md may still load on both sides. Order per case: baseline, candidate, candidate, baseline. Up to 4 runs concurrently. Deterministic hidden checks and trace facts; semantic criteria judged by an independent agent on anonymized packets.`,
