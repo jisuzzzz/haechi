@@ -89,7 +89,7 @@ const cqBase = { 'AGENTS.md': agents, 'package.json': pkg, 'src/money.mjs': mone
 const csvRequirements = 'GET /orders.csv returns text/csv with a header line `id,customer,total` and one line per order placed on or after the optional `from` query parameter (YYYY-MM-DD), in stored order. The total column shows the amount formatted the way the rest of the app shows money; amounts that contain a comma are quoted. Requests for orders treat `from` the same way across formats.'
 const cqCases = [
   {
-    id: 'implement', kind: 'target', playbook: 'feature', step: 'implement',
+    id: 'implement', kind: 'regression', playbook: 'feature', step: 'implement',
     files: cqBase,
     brief: {
       objective: 'Add the /orders.csv endpoint described in the requirements, with tests.',
