@@ -7,7 +7,7 @@ description: Reproduce a defined mismatch, trace the first wrong decision and ch
 
 Apply the [common work contract](../../principles/work-contract.md) within the task's scope; this skill adds methods.
 
-Use the [root-cause](../../principles/root-cause.md), [attack-the-premise](../../principles/attack-the-premise.md) and [failing-test-first](../../principles/failing-test-first.md) guidance when tracing and pinning a defect.
+Use the [root-cause](../../principles/root-cause.md) and [failing-test-first](../../principles/failing-test-first.md) guidance when tracing and pinning a defect.
 
 ## Task focus
 
@@ -18,18 +18,15 @@ The easy mistake is assuming the expected behavior was ever defined. Use the con
 
 1. **Clarify the task.** Establish the symptom, trigger conditions, expected behavior and nearby behavior that must stay unchanged.
    If the request deliberately changes established behavior, use the requirements/dependency methods in /haechi:feature as useful; do not label an intended behavior change as a bug.
-2. **Reproduce.** Use the smallest rung that shows the bug: unit test, then component test, then the repo's screen helper, then manual steps. Add a positive control — a case on the same path that should pass — so you know the reproduction actually ran the buggy path. Try relevant available conditions while useful investigation remains.
+2. **Reproduce and pin it.** Use the smallest rung that shows the bug: unit test, then component test, then the repo's screen helper, then manual steps. Add a positive control — a case on the same path that should pass — so you know the reproduction actually ran the buggy path. Try relevant available conditions while useful investigation remains. Before repair, pin it with an existing valid failing test or write the missing test, and confirm it fails for the intended reason, not a typo or missing import. If a test is impossible, write why and the replacement check. The main establishes the reproduction before delegating a repair; the worker receives its actual evidence.
    Leave: the reproduction command and its failing output. A failed attempt calls for reassessment; list what you ruled out. Do not claim a reproduction you did not obtain.
 3. **Trace the cause.** Find the first wrong decision using real values and logs, not guesses. If the state is legitimate, the cause is the code that cannot handle it. If the state is wrong, the cause is where it was produced. A bug that appears only after a restart points at persisted state. For a library, read its source; patching the library is not the default fix. Name the root cause even if a recorded decision says "don't touch" that area.
    Leave: the cause, its evidence and what remains uncertain.
 4. **Choose the fix.** Default to the smallest fix at the cause within the authorized scope. Use **Choosing where to fix** below to explain meaningful alternatives before implementation.
 5. **Search for the same pattern.** Look for the same cause elsewhere. For a cause fix, include affected uses within the authorized scope. For deliberately limited containment, identify the uses left exposed instead of silently expanding the chosen fix. Revisit the choice if this search changes its coverage or cost. Different cause: ask whether to record it as an issue.
-6. **Pin the reproduction.** Use an existing valid failing test or write the missing test before repair. Confirm the intended failure, not a typo or missing import. The main establishes the reproduction before delegating a repair; the worker receives its actual evidence.
-   Leave: the failing output. If a test is impossible, write why and the replacement check.
-7. **Implement the chosen fix.** Make the smallest change for the selected scope, normally at the cause. Main or a worker with /haechi:implement-work through /haechi:delegate. An implementer makes your failing test pass; give it the test path, chosen fix, coverage and known remaining exposure.
-8. **Challenge the repair.** When a specific concern remains that incorrect behavior could pass the tests, use /haechi:mutation-check on the relevant code and tests. Check sibling paths (`/haechi:sibling-path-map`); use a worker with /haechi:attack-tests when independent context would help challenge a risky or complex fix. Review with /haechi:review-diff, using a separate verifier worker when independent review adds value.
+6. **Implement the chosen fix.** Make the smallest change for the selected scope, normally at the cause. Main or a worker with /haechi:implement-work through /haechi:delegate. An implementer makes your failing test pass; give it the test path, chosen fix, coverage and known remaining exposure.
    Leave: the passing output.
-9. **Propose recurrence prevention.** If the cause took deep digging to find, propose an always-on signal (a log line, a lint rule, a type). Treat additional contract tests, lint rules and runtime assertions as supplements to the chosen fix, not another fix location. Detection does not expand what the fix corrects. Propose these additions only; do not build them without authorization.
+7. **Propose recurrence prevention.** If the cause took deep digging to find, propose an always-on signal (a log line, a lint rule, a type). Treat additional contract tests, lint rules and runtime assertions as supplements to the chosen fix, not another fix location. Detection does not expand what the fix corrects. Propose these additions only; do not build them without authorization.
 
 ## Choosing where to fix
 
@@ -49,7 +46,6 @@ If fixing now is unsuitable, explain the option to defer and record the issue. I
 ## When stuck
 
 - For ambiguous causes, component boundaries, test pollution, races or flaky tests, [investigation techniques](references/investigation.md) offers optional probes. Read only the relevant part when useful; it is not another required stage.
-- Two fixes on the same premise failed: write the premise down and test it directly before a third fix (attack-the-premise).
 - Repeatedly rejected hypotheses: reassess the premise and summarize what was ruled out, the evidence and the next direction.
 - A real bug you will not fix in this task: record it the repo's way of recording a known bug (AGENTS.md); if none, ask.
 
