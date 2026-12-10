@@ -6,15 +6,18 @@
 //   node evals/quality-rubric-20261210.mjs run        8 trials, resumable
 //   node evals/quality-rubric-20261210.mjs facts      trace facts and anonymized judge packets
 // Output goes to the ignored folder evals/quality-rubric-20261210/.
+// Add --removal to any mode to compare the full rubric with deleting it and moving its unique rules into review-diff's code quality step;
+// that comparison writes to evals/quality-rubric-removal-20261210/.
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const repo = resolve(import.meta.dirname, '..')
-const out = join(repo, 'evals', 'quality-rubric-20261210')
+const removal = process.argv.includes('--removal')
+const out = join(repo, 'evals', removal ? 'quality-rubric-removal-20261210' : 'quality-rubric-20261210')
 const variants = {
   baseline: 'fb203cf1dffcdeb5987b81a0a67270edd71a8a55',
-  candidate: 'cbeddd523bb270eb4de630597f9d7d5165fad219',
+  candidate: removal ? '7ce9084e8a3097f5f6d3ea786c6a9650099c8edc' : 'cbeddd523bb270eb4de630597f9d7d5165fad219',
 }
 const trials = 2
 const budgetUsd = '4'
@@ -118,7 +121,7 @@ function prepare() {
   if (existsSync(join(out, 'plan.json'))) throw Error('plan.json already exists; a changed plan needs a new folder')
   extractPlugins()
   const plan = {
-    hypothesis: 'A 332-word rubric that keeps only the evidence rules and false-positive guards, dropping the question table and findings section that repeat review-diff, keeps reviewers from reporting acceptable structure as a problem and still finds real duplication and unneeded options.',
+    hypothesis: removal ? 'Deleting the unread rubric and moving its unique rules into review-diff\'s code quality step (validate input where it enters, name a finding\'s concrete cost, and do not report one caller, a small file, look-alike code or taste by itself) keeps reviewers from reporting acceptable structure as a problem and still finds real duplication and unneeded options.' : 'A 332-word rubric that keeps only the evidence rules and false-positive guards, dropping the question table and findings section that repeat review-diff, keeps reviewers from reporting acceptable structure as a problem and still finds real duplication and unneeded options.',
     baseline: `git:${variants.baseline}`,
     candidate: `git:${variants.candidate}`,
     conditions: `Claude Code ${sh(repo, 'claude', '--version')}, model ${model} for the main and any subagents, claude -p with --setting-sources project, --plugin-dir <variant>/dist/claude, rendered <variant> hooks/rules.md passed with --append-system-prompt (the prompt hook module does not run headless), --no-session-persistence, --max-budget-usd ${budgetUsd}, allowed tools ${allowedTools.join(' ')} (no Edit or Write). Fresh synthetic fixture per trial whose last commit is the change under review (contents in evals/quality-rubric-20261210.mjs at the commit that adds it). User-level ~/.claude/CLAUDE.md may still load on both sides. Order per case: baseline, candidate, candidate, baseline. Up to 4 runs concurrently. Deterministic hidden checks and trace facts; semantic criteria judged by an independent agent on anonymized packets.`,
