@@ -6,7 +6,8 @@ import { test } from 'node:test'
 import { buildFiles, loadSource, parseFrontmatter } from '../build/build.mjs'
 import { describeStep, preparePacket, renderPacket } from '../dist/claude/tools/delegate-task.mjs'
 const root = join(import.meta.dirname, '..'), core = loadSource(root), files = buildFiles(core)
-const commonPrinciples = ['work-contract','dry','yagni','kiss','boundary-validation','root-cause','failing-test-first','behavior-tests','real-artifact']
+// Only the common contract is added to every step; other principles come from each step's handoff.
+const commonPrinciples = ['work-contract']
 const commonCompletion = 'Apply principles/work-contract.md#Check to the assigned scope and report the required evidence and gaps.'
 const unique = values => [...new Set(values)]
 const block = text => JSON.parse(text.match(/```haechi-handoffs\n([\s\S]*?)\n```/)[1])
@@ -71,7 +72,7 @@ test('preview capture cannot be delegated through either distribution', async ()
   }
 })
 
-test('common implementation principles reach every scoped step and method-specific dependencies remain', () => {
+test('every scoped step receives the common contract and method-specific dependencies remain', () => {
  for (const playbook of ['bug','feature','refactor','review','perf','delegate']) for (const [step,contract] of Object.entries(read(playbook))) if (contract.writeScope==='scoped') {
   const form=describeStep(root,playbook,step)
   for (const name of commonPrinciples) assert.ok(form.requiredGuidance.principles.includes(name),`${playbook}/${step}: ${name}`)
