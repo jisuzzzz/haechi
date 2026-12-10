@@ -7,7 +7,7 @@ description: Reproduce a defined mismatch, trace the first wrong decision and ch
 
 Apply the [common work contract](../../principles/work-contract.md) within the task's scope; this skill adds methods.
 
-Use the [root-cause](../../principles/root-cause.md), [attack-the-premise](../../principles/attack-the-premise.md) and [failing-test-first](../../principles/failing-test-first.md) guidance when tracing and pinning a defect.
+Use the [root-cause](../../principles/root-cause.md) and [failing-test-first](../../principles/failing-test-first.md) guidance when tracing and pinning a defect.
 
 ## Task focus
 
@@ -49,7 +49,6 @@ If fixing now is unsuitable, explain the option to defer and record the issue. I
 ## When stuck
 
 - For ambiguous causes, component boundaries, test pollution, races or flaky tests, [investigation techniques](references/investigation.md) offers optional probes. Read only the relevant part when useful; it is not another required stage.
-- Two fixes on the same premise failed: write the premise down and test it directly before a third fix (attack-the-premise).
 - Repeatedly rejected hypotheses: reassess the premise and summarize what was ruled out, the evidence and the next direction.
 - A real bug you will not fix in this task: record it the repo's way of recording a known bug (AGENTS.md); if none, ask.
 
