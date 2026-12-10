@@ -29,9 +29,7 @@ The block below lists this playbook's delegated steps. [Shared steps](../delegat
     "skills": [
       "screen-compare"
     ],
-    "principles": [
-      "real-artifact"
-    ],
+    "principles": [],
     "checks": [],
     "writeScope": "read-only",
     "contextRequired": [
