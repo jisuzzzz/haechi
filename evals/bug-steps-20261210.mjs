@@ -48,7 +48,7 @@ const permissionsSrc = {
 
 const cases = [
   {
-    id: 'duration', kind: 'target',
+    id: 'duration', kind: 'regression',
     files: {
       ...durationSrc,
       'test/timer.test.mjs': testFile("import { timeoutMs } from '../src/timer.mjs'", "test('five minutes in milliseconds', () => assert.equal(timeoutMs('5m'), 300000))"),
