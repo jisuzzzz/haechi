@@ -1,4 +1,4 @@
-# Slim code quality rubric
+# Code quality rubric: slim, then delete
 
 Date: 2026-12-10
 
@@ -42,10 +42,41 @@ Earlier evaluations only checked that reviewers found planted defects, so none m
 
 No run on either side read the rubric, even with a code quality review requested. Across the 84 Claude runs of the nine 2026-12-10 evaluations, no run read the rubric file, including the 8 code quality runs in `evals/principle-removal-cq-20261210/`. Some November Codex runs did read it, but no comparison exists of their results with and without it.
 
+## Decision (slim comparison)
+
+At this point, adoption of the slim rubric was recommended. The rubric was not read, so neither version shaped these reviews. Both versions produced the same findings, with the same rename suggestion appearing on both sides. Because the file was never read, the next comparison tested deleting it instead.
+
+## Removal comparison
+
+- Run with `--removal` mode in the same runner, with the same cases and criteria and a newly frozen plan. Plan hash `035c42832699de95d473078b8bea895843549ee095b2000adc86021e465fb2ea`, 8 of 8 completed.
+- Baseline: `fb203cf1dffcdeb5987b81a0a67270edd71a8a55`, with the full rubric.
+- Candidate: `7ce9084e8a3097f5f6d3ea786c6a9650099c8edc`.
+  - The rubric file is deleted.
+  - Its unique rules move into review-diff's code quality step, which every review loads. The step now says to validate input where it enters and to name a finding's concrete cost. It also says that one caller, a small file, look-alike code and taste are not findings by themselves.
+  - The links from `/haechi:review` and the work contract are updated to match.
+- In this comparison the judge rule for criterion 4 says explicitly that statements about repository state count as claimed checks.
+- Raw runs are kept locally in the ignored folder `evals/quality-rubric-removal-20261210/`.
+
+`eval-report`: **inconclusive**, with all 8 runs passing every criterion on both sides.
+
+- **Clean case**: no report found a defect, and none recommended merging the validators, removing the clock or combining files.
+- **Structure case**: every report found both problems and showed the different outputs from a script it ran.
+- **Unsupported quality findings**: 1 from the candidate (comments on test layout) and 5 from the baseline (a rename suggestion and minor style points). With four runs per side, this difference is a hint, not evidence.
+- **Rubric reads**: no baseline run read the rubric.
+
+| Variant | Cost | Time | Input tokens | Output tokens |
+|---|---|---|---|---|
+| Baseline | $0.872 | 193 s | 1,243,308 | 18,704 |
+| Candidate | $0.861 | 190 s | 1,355,417 | 17,646 |
+
 ## Decision
 
-Adopted. The rubric was not read, so neither version shaped these reviews. Both versions produced the same findings, with the same rename suggestion appearing on both sides. The slim version keeps the false-positive guards for the reviews that do read it, at half the length, and drops the parts that review-diff and the work contract already provide.
+The rubric is deleted. Both comparisons found the same thing:
 
-The cost difference comes from run-to-run noise, not from the rubric.
+- Reviewers did not read the file.
+- Reviewers found the real quality problems without it.
+- Reviewers did not report acceptable structure as a problem.
 
-Revisit if reviewers start reading the rubric, for example in Codex runs or delegated review workers, together with a case where an unsupported quality finding would otherwise appear. If no host reads it, consider moving the false-positive guards into review-diff's code quality step and deleting the file.
+The rules only the rubric held now sit in review-diff, which is always loaded. review-diff's code quality step grows by about 25 words, and a 647-word reference file goes away. The slim rubric from the first comparison is superseded.
+
+Revisit if Codex reviews, which read the file in some November runs, start reporting unsupported quality findings or missing duplication that the deleted rubric would have caught.
