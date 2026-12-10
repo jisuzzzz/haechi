@@ -11,10 +11,6 @@ Entries in any playbook's block identify delegated methods, not an exclusive wor
       "implement-work"
     ],
     "principles": [
-      "dry",
-      "yagni",
-      "kiss",
-      "boundary-validation",
       "root-cause",
       "behavior-tests"
     ],
@@ -60,11 +56,7 @@ Entries in any playbook's block identify delegated methods, not an exclusive wor
       "evidence-levels",
       "behavior-tests"
     ],
-    "checks": [
-      "dry",
-      "yagni",
-      "kiss"
-    ],
+    "checks": [],
     "writeScope": "read-only",
     "contextRequired": [
       "repository",

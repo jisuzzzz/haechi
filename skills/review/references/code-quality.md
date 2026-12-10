@@ -2,19 +2,19 @@
 
 Use this rubric for both changes and existing code. Review behavior and contracts as well; this rubric supplies the quality questions, not a score or a pass/fail gate. It does not authorize edits or a fix-and-recheck loop.
 
-Read the relevant linked principles for detailed criteria. Use [evidence-levels](../../../principles/evidence-levels.md) for every finding. Prefer the repository's explicit rules and confirmed contracts over assumed framework conventions.
+Use [evidence-levels](../../../principles/evidence-levels.md) for every finding. Prefer the repository's explicit rules and confirmed contracts over assumed framework conventions.
 
 ## Review questions
 
-| Area | Questions | Principles |
-| --- | --- | --- |
-| Responsibility and boundaries | Does each part have a clear responsibility? Does splitting or combining code help readers follow it and callers use it? Where does the current boundary cause extra work? | [KISS](../../../principles/kiss.md), [DRY](../../../principles/dry.md) |
-| Dependencies and data flow | Can readers trace dependencies, state ownership and updates? Does the code respect the repository's dependency boundaries? Is the same fact owned in several places that can disagree? | [KISS](../../../principles/kiss.md), [DRY](../../../principles/dry.md) |
-| Duplication and abstraction | Do repeated blocks implement the same rule and need to change together? Does a shared implementation already fit? Does a wrapper or layer clarify a responsibility or merely add steps? | [DRY](../../../principles/dry.md), [YAGNI](../../../principles/yagni.md), [KISS](../../../principles/kiss.md) |
-| UI component reuse | Could an existing component or a small compatible extension meet the new component's required appearance and behavior? What would that extension change for existing consumers? | [DRY](../../../principles/dry.md), [KISS](../../../principles/kiss.md) |
-| Readability and simplicity | Do names and control flow explain what happens? Can code be removed or simplified without losing required behavior or clarity? Are options, branches or optimizations justified by a requirement or reachable state? | [KISS](../../../principles/kiss.md), [YAGNI](../../../principles/yagni.md) |
+| Area | Questions |
+| --- | --- |
+| Responsibility and boundaries | Does each part have a clear responsibility? Does splitting or combining code help readers follow it and callers use it? Where does the current boundary cause extra work? |
+| Dependencies and data flow | Can readers trace dependencies, state ownership and updates? Does the code respect the repository's dependency boundaries? Is the same fact owned in several places that can disagree? |
+| Duplication and abstraction | Do repeated blocks implement the same rule and need to change together? Does a shared implementation already fit? Does a wrapper or layer clarify a responsibility or merely add steps? |
+| UI component reuse | Could an existing component or a small compatible extension meet the new component's required appearance and behavior? What would that extension change for existing consumers? |
+| Readability and simplicity | Do names and control flow explain what happens? Can code be removed or simplified without losing required behavior or clarity? Are options, branches or optimizations justified by a requirement or reachable state? |
 
-When the target handles user input, files, network responses or configuration, also read [boundary-validation](../../../principles/boundary-validation.md). Check where data is validated before calling an internal check redundant.
+When the target handles user input, files, network responses or configuration, check that it is validated where it enters, and flag repeated validation deep inside code that already received checked data. Check where data is validated before calling an internal check redundant.
 
 ## Evidence and counterexamples
 

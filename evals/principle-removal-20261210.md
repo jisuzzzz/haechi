@@ -46,7 +46,7 @@ Two trials per case are a screening floor; token and cost differences are direct
 
 Neither removal changed behavior on these cases, so adoption rests on cost.
 
-- **cq**: smaller implement and review packets, and lower worker input and cost on both cases. Recommended for adoption.
-- **rc**: no saving. Removing the file drops one index word and a link, and the main session that read it still produced the same fixes. There is no cost case for removal, and no evidence that the file helps either. Not adopted unless the user decides otherwise.
+- **cq: adopted** with the user's approval. The final `principles/`, `hooks/`, `skills/` and `dist/` files match candidate `065f846`. The implement and review packets shrink, and worker input and cost drop on both cases. The always-on index loses 38 bytes (`dry, yagni, kiss, boundary-validation, `). Rendered packets after this change and the four earlier removals: bug/implement 10,899, bug/attack 15,985 and bug/review 18,200 bytes, against 12,869, 16,632 and 19,653 at `f3100cf`.
+- **rc: not adopted.** Removing it saves no measurable cost: only one index word and a link go, and the main session produced the same fixes whether or not it read the file. There is also no evidence that the file helps. The candidate stays on the local branch `refactor/remove-root-cause`.
 
 Not covered: Codex workers, review of a change whose only problem is duplication or a misplaced check without a behavior difference, and bug fixes where a symptom guard looks reasonable without a deadline cue. Revisit cq if a review misses harmful duplication or an implementer adds unrequested options; revisit rc if a bug repair hides a symptom with a default, clamp, retry or catch.
