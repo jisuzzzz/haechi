@@ -5,7 +5,7 @@ description: Explains what the haechi plugin is and what this build includes. Us
 
 # About haechi
 
-haechi provides common work obligations and task skills for Claude Code and Codex. The model chooses useful methods as work develops. The [common work contract](../../principles/work-contract.md) owns pre-action evidence, implementation principles, verification, review and completion regardless of the entry skill. Hooks supply repository facts and actionable reminders; they do not classify natural-language requests or enforce a runtime completion lock.
+haechi provides common work obligations and task skills for Claude Code and Codex. The model chooses useful methods as work develops. The [common work contract](../../principles/work-contract.md) owns pre-action evidence, implementation principles, verification, review and completion regardless of the entry skill. Hooks supply repository facts and shared work warnings; they do not classify natural-language requests or enforce a runtime completion lock.
 
 This build provides optional setup diagnostics (`/haechi:setup`), familiar task-method commands (`bug`, `feature`, `refactor`, `perf`, `review`), focused skills (`spec`, `preview`, `delegate`, `document`, `request`, `review-diff`, `impact-map`, `mutation-check`, `sibling-path-map`), Git skills (`commit`, `mr`, `ci-watch`) and one generic worker definition. Read-only, tests-only and explicit performance-measurement boundaries remain intact.
 
