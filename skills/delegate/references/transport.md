@@ -12,6 +12,10 @@ Use supported host controls for required tool and permission restrictions. The p
 
 ## String-only host fallback
 
-If the host's dispatch tool requires the main model to supply the message string, render the packet and send the **entire rendered message**, plus the worker definition when needed. Do not send only its path or a summary and claim complete delivery. This fallback still puts the full message through the main context; describe that limitation rather than claiming preparation token savings cover delivery too.
+If the host's dispatch tool requires the main model to supply the message string, do not copy the rendered message through the main context. Keep the task directory from `assemble` outside worker ownership and leave its `message.txt` unchanged. Send the worker definition when needed, plus this message with the absolute path filled in:
+
+    Your complete task is in <absolute path to message.txt>. Read the whole file with your file-reading tool before doing anything else and follow it as your task. Its closing "End of packet" line names the packet identifier; begin your report with that identifier.
+
+Check that the report begins with the `packetSha256` from the assemble receipt. A missing or different identifier means the task was not delivered: dispatch again or report the gap. A matching identifier shows the worker reached the end of the file, not that it followed the instructions. If the worker cannot read that path, send the entire rendered message instead and say that delivery went through the main context.
 
 If required guidance cannot be delivered or required permissions cannot be enforced, report that capability gap before dependent work. Preparation, accepted/queued, started and completed are distinct states. Return execution evidence through the existing return protocol; do not infer success from any of these transport states.
