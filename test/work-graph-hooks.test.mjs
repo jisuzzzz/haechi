@@ -103,10 +103,16 @@ test('both packaged hosts discover shared work without claiming it or changing e
   rmSync(proofPath)
   const missingProofBytes = readFileSync(path, 'utf8')
   for (const host of ['codex', 'claude']) {
-    for (const event of ['SessionStart', 'UserPromptSubmit']) {
-      const snapshot = JSON.parse(invoke(host, event).additionalContext.split('\n')[1])
-      assert.equal(snapshot.referenceIssueCount, 1)
-      assert.deepEqual(snapshot.referenceTaskIds, ['old-result'])
+    const snapshot = JSON.parse(invoke(host, 'SessionStart').additionalContext.split('\n')[1])
+    assert.equal(snapshot.referenceIssueCount, 1)
+    assert.deepEqual(snapshot.referenceTaskIds, ['old-result'])
+    for (let prompt = 0; prompt < 2; prompt++) {
+      const repeated = invoke(host, 'UserPromptSubmit').additionalContext
+      assert.equal(repeated.split('\n').length, 1, 'an unchanged snapshot repeats only the unresolved reference warning')
+      assert.match(repeated, /1 unreadable local reference\(s\) in old-result/)
+      assert.match(repeated, /run check and repair/)
+      assert.ok(repeated.includes(join(dist, host, 'tools/work-graph.mjs')))
+      assert.doesNotMatch(repeated, /work-graph skill|currentSession/)
     }
     const checked = spawnSync(process.execPath, [join(dist, host, 'tools/work-graph.mjs'), 'check'], { cwd: repo, encoding: 'utf8' })
     assert.equal(checked.status, 1, checked.stderr)

@@ -6,17 +6,14 @@ export interface InjectionState {
   compacted: boolean
 }
 
-// Full block on the first prompt and on the first prompt after a compaction; a reminder otherwise
-export const nextInjection = (state: InjectionState): { mode: 'full' | 'reminder'; state: InjectionState } =>
+// Full block on the first prompt and on the first prompt after a compaction; nothing otherwise, as on Codex
+export const nextInjection = (state: InjectionState): { mode: 'full' | 'skip'; state: InjectionState } =>
   !state.shown || state.compacted
     ? { mode: 'full', state: { shown: true, compacted: false } }
-    : { mode: 'reminder', state }
+    : { mode: 'skip', state }
 
 export const fullBlock = ({ template, pluginRoot }: { template: string; pluginRoot: string }): string =>
   template.replaceAll('{{pluginRoot}}', pluginRoot).trim()
-
-export const reminderBlock = (pluginRoot: string): string =>
-  `[haechi] Before the next action, check which skills and shared guidance apply to the current request and findings, including evidence needed before acting. Reuse guidance already read when it still applies. Preserve scope and authorization. Before claiming completion, reconcile the original requirements and actual work with applicable implementation, verification and review evidence; report missing evidence. Rules if needed: ${pluginRoot}/hooks/rules.md.`
 
 // Prompt-time context does not reach subagents. The task packet carries repository rules and commands.
 export const spawnAppendix = (pluginRoot: string): string => [
