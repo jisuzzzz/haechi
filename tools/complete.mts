@@ -3,6 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { addOutcome, dropOutcome, evidenceResults, ledgerPath, outcomeReport, recordEvidence, recordManualReproduction,
+  reproduceCommand, reuseOutcome, textLimit, type EvidenceResult } from './complete-outcomes.mjs'
 import { verificationHold, verifyCurrentDiff } from './complete-verification.mjs'
 import { digest, hasCode, isDigest, publishFile, readLocalFile } from './work-graph-storage.mjs'
 
@@ -17,6 +19,11 @@ const usage = [
   '       node complete.mjs verify [--base REF] [--require-tests] -- COMMAND [ARG ...]',
   '       node complete.mjs snapshot [--base REF] [--patch]',
   '       node complete.mjs record DIFF pass|changes-required SUMMARY [--base REF]',
+  '       node complete.mjs outcome add ID EXPECTED [--bug] [--base REF]',
+  '       node complete.mjs outcome drop ID REASON [--base REF]',
+  '       node complete.mjs evidence ID pass|failed|unverified|needs-decision SUMMARY [--base REF]',
+  '       node complete.mjs reuse ID REASON [--base REF]',
+  '       node complete.mjs reproduce ID [--base REF] (--manual SUMMARY | -- COMMAND [ARG ...])',
 ].join('\n')
 
 function git(cwd: string, args: string[], options: GitOptions = {}) {
@@ -113,6 +120,7 @@ function snapshot(cwd: string, requestedBase: string | undefined, includePatch: 
     ])
     return {
       reviewPath: join(gitDir, 'haechi', 'implementation-review.json'),
+      branch: gitText(root, ['symbolic-ref', '--quiet', 'HEAD'], { allowFailure: true }) ?? '',
       base: base ?? null,
       diff,
       empty: baseTree === current && !stagedAlternatives,
@@ -139,14 +147,19 @@ function readReview(path: string): Review | undefined {
   return value as Review
 }
 
+const positionalCount: Record<string, number> = { record: 3, outcome: 3, evidence: 3, reuse: 2, reproduce: 1 }
+
 function main(argv: string[]) {
   if (argv.length === 1 && argv[0] === '--help') return console.log(usage)
-  const options = { base: undefined as string | undefined, patch: false, requireTests: false }
-  let verifyArgs: string[] = []
-  // Positional arguments precede flags so a review summary can contain arbitrary text.
-  const command = argv[0] && !argv[0].startsWith('--') ? argv.shift() : 'check'
-  if (!['check', 'snapshot', 'record', 'verify'].includes(command ?? '')) throw new Error(usage)
-  const [id, result, summary] = command === 'record' ? argv.splice(0, 3) : []
+  const options = { base: undefined as string | undefined, patch: false, requireTests: false, bug: false, manual: undefined as string | undefined }
+  let commandArgs: string[] = []
+  // Positional arguments precede flags so a summary can contain arbitrary text.
+  const command = argv[0] && !argv[0].startsWith('--') ? argv.shift()! : 'check'
+  if (!['check', 'snapshot', 'record', 'verify', ...Object.keys(positionalCount)].includes(command)) throw new Error(usage)
+  const positional = argv.splice(0, positionalCount[command] ?? 0)
+  const recordHelp = `Supply a snapshot diff, a review result and a nonempty summary of up to ${summaryLimit} characters.\n${usage}`
+  if (positional.length !== (positionalCount[command] ?? 0)) throw new Error(command === 'record' ? recordHelp : usage)
+  if (command === 'outcome' && !['add', 'drop'].includes(positional[0])) throw new Error(usage)
   while (argv.length) {
     const option = argv.shift()
     if (option === '--base' && options.base === undefined && argv[0] && !argv[0].startsWith('-')) {
@@ -155,24 +168,39 @@ function main(argv: string[]) {
       options.patch = true
     } else if (option === '--require-tests' && command === 'verify' && !options.requireTests) {
       options.requireTests = true
-    } else if (option === '--' && command === 'verify') {
-      verifyArgs = argv.splice(0)
+    } else if (option === '--bug' && command === 'outcome' && positional[0] === 'add' && !options.bug) {
+      options.bug = true
+    } else if (option === '--manual' && command === 'reproduce' && options.manual === undefined && argv.length) {
+      options.manual = argv.shift()
+    } else if (option === '--' && ['verify', 'reproduce'].includes(command)) {
+      commandArgs = argv.splice(0)
     } else throw new Error(usage)
   }
-  if (command === 'verify' && !verifyArgs[0]?.trim()) throw new Error(usage)
+  if (command === 'verify' && !commandArgs[0]?.trim()) throw new Error(usage)
+  if (command === 'reproduce' && (options.manual === undefined) === !commandArgs[0]?.trim()) throw new Error(usage)
+  const [id, result, summary] = positional
   if (command === 'record' && (!isDigest(id) || !reviewResults.includes(result) || !summary?.trim() || summary.length > summaryLimit)) {
-    throw new Error(`Supply a snapshot diff, a review result and a nonempty summary of up to ${summaryLimit} characters.\n${usage}`)
+    throw new Error(recordHelp)
+  }
+  if (command === 'evidence' && !evidenceResults.includes(result)) {
+    throw new Error(`Supply an outcome id, one of ${evidenceResults.join(', ')} and a summary of up to ${textLimit} characters.\n${usage}`)
   }
 
   const cwd = process.cwd()
-  const { reviewPath, empty, ...change } = snapshot(cwd, options.base, options.patch)
+  const { reviewPath, branch, empty, ...change } = snapshot(cwd, options.base, options.patch)
   const verificationDirectory = dirname(reviewPath)
+  // A task branch keeps its outcomes when its base moves, for example after merging the default branch, so a
+  // reproduction from before the repair survives. An explicit base or a detached HEAD also scopes by base.
+  const outcomes = ledgerPath(verificationDirectory, options.base === undefined && branch ? [branch] : [change.base, branch])
+  const currentDiff = () => snapshot(cwd, options.base, false).diff
   const report = (status: string, fields = {}) => console.log(JSON.stringify({ status, ...change, ...fields }))
-  const hold = (reason: string) => {
-    report('held', { reason })
+  const hold = (reason: string, fields = {}) => {
+    report('held', { reason, ...fields })
     process.exitCode = 1
   }
-  if (empty) return hold('no-changes')
+  // A defect can be reproduced and outcomes declared before the first edit.
+  if (empty && command === 'check') return hold('no-changes', { outcomes: outcomeReport(outcomes, change.diff).outcomes })
+  if (empty && !['outcome', 'reproduce'].includes(command)) return hold('no-changes')
   if (command === 'snapshot') return report('snapshot')
   if (command === 'record') {
     if (id !== change.diff) return hold('diff-changed')
@@ -180,20 +208,44 @@ function main(argv: string[]) {
     publishFile(reviewPath, JSON.stringify(review) + '\n', true)
     return report('recorded', { review: review.result })
   }
+  if (command === 'outcome') {
+    const [action, outcome, detail] = positional
+    if (action === 'add') addOutcome(outcomes, outcome, detail, options.bug)
+    else dropOutcome(outcomes, outcome, detail)
+    return report('recorded', { outcome, action })
+  }
+  if (command === 'evidence') {
+    recordEvidence(outcomes, id, change.diff, result as EvidenceResult, summary)
+    return report('recorded', { outcome: id, evidence: result })
+  }
+  if (command === 'reuse') {
+    reuseOutcome(outcomes, id, change.diff, result)
+    return report('recorded', { outcome: id, reused: result })
+  }
+  if (command === 'reproduce') {
+    if (options.manual !== undefined) {
+      recordManualReproduction(outcomes, id, change.diff, options.manual)
+      return report('recorded', { outcome: id, reproduction: 'manual' })
+    }
+    const { reason, run } = reproduceCommand(outcomes, id, change.diff, cwd, commandArgs, currentDiff)
+    return reason ? hold(reason) : report('recorded', { outcome: id, run })
+  }
 
   if (command === 'verify') {
-    const reason = verifyCurrentDiff(verificationDirectory, change.diff, cwd, verifyArgs, options.requireTests,
-      () => snapshot(cwd, options.base, false).diff)
+    const reason = verifyCurrentDiff(verificationDirectory, change.diff, cwd, commandArgs, options.requireTests, currentDiff)
     return reason ? hold(reason) : report('verified', { verification: 'pass' })
   }
 
+  const ledger = outcomeReport(outcomes, change.diff)
+  const held = (reason: string) => hold(reason, { outcomes: ledger.outcomes })
   const review = readReview(reviewPath)
-  if (!review) return hold('missing-review')
-  if (review.diff !== change.diff) return hold('stale-review')
-  if (review.result !== 'pass') return hold('changes-required')
+  if (!review) return held('missing-review')
+  if (review.diff !== change.diff) return held('stale-review')
+  if (review.result !== 'pass') return held('changes-required')
   const reason = verificationHold(verificationDirectory, change.diff)
-  if (reason) return hold(reason)
-  report('completed', { review: review.result, verification: 'pass', summary: review.summary })
+  if (reason) return held(reason)
+  if (ledger.reason) return held(ledger.reason)
+  report('completed', { review: review.result, verification: 'pass', summary: review.summary, outcomes: ledger.outcomes })
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {

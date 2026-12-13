@@ -43,11 +43,8 @@ export function verificationHold(directory: string, diff: string) {
   if (value.outcome === 'incomplete') return 'verification-incomplete'
 }
 
-export function verifyCurrentDiff(directory: string, diff: string, cwd: string, argv: string[], requireTests: boolean, currentDiff: () => string) {
-  const attempt: Attempt = { version: 1, id: randomUUID(), diff }
-  // Publish a pending attempt before execution. Each runner writes its own result so an older
-  // runner cannot replace the selection after a restart or a concurrent verification.
-  publishFile(latestPath(directory), JSON.stringify(attempt) + '\n', true)
+// Runs a check command, echoing its output to stderr, and classifies the result from its exit status and test output.
+export function runCheck(cwd: string, argv: string[], requireTests: boolean) {
   const run = spawnSync(argv[0], argv.slice(1), { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
   if (run.stdout) process.stderr.write(run.stdout)
   if (run.stderr) process.stderr.write(run.stderr)
@@ -57,10 +54,21 @@ export function verifyCurrentDiff(directory: string, diff: string, cwd: string, 
   const noChecks = /^verify-default: (?:no changed files|checks \w+; 0\/0 commands)/m.test(output)
   const outcome: Result['outcome'] = run.error || run.status !== 0 || tests === 'failed' ? 'failed'
     : tests === 'unverified' || noChecks || (requireTests && tests !== 'passed') ? 'incomplete' : 'pass'
+  const started = !(run.error && ['ENOENT', 'EACCES'].includes((run.error as NodeJS.ErrnoException).code ?? ''))
+  return { outcome, exitCode: run.status, started, tests }
+}
+
+export function verifyCurrentDiff(directory: string, diff: string, cwd: string, argv: string[], requireTests: boolean, currentDiff: () => string) {
+  const attempt: Attempt = { version: 1, id: randomUUID(), diff }
+  // Publish a pending attempt before execution. Each runner writes its own result so an older
+  // runner cannot replace the selection after a restart or a concurrent verification.
+  publishFile(latestPath(directory), JSON.stringify(attempt) + '\n', true)
+  const run = runCheck(cwd, argv, requireTests)
+  const { outcome, tests } = run
 
   if (currentDiff() !== diff) return 'diff-changed'
   publishFile(resultPath(directory, attempt.id), JSON.stringify({
-    version: 1, diff, outcome, exitCode: run.status, command: argv, tests: tests ?? 'not-reported',
+    version: 1, diff, outcome, exitCode: run.exitCode, command: argv, tests: tests ?? 'not-reported',
   }) + '\n', false)
   if (readLatest(directory)?.id !== attempt.id) return 'verification-superseded'
   return verificationHold(directory, diff)
