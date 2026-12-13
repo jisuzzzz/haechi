@@ -33,7 +33,7 @@ No changes: say so and stop.
 
 - Use the format in the repository instructions. If they give no format, use the recent log already collected in Review. With no history, use a concise imperative subject describing the change.
 - The subject says what changed. The body is optional and says why.
-- One commit per unit of work. Split only when the kinds of diff differ — a file move and a behavior change go in separate commits, as the refactor playbook says (/haechi:refactor).
+- One commit per unit of work. Split only when the kinds of diff differ — a file move and a behavior change go in separate commits, as the refactor skill says (/haechi:refactor).
 - End with the attribution trailer the environment asks for, if any.
 - Pass the message through a single-quoted heredoc in a POSIX shell. PowerShell can corrupt non-ASCII arguments to native programs.
 

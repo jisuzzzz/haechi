@@ -8,7 +8,7 @@
     {
       "name": "haechi",
       "source": "./dist/claude",
-      "description": "Agent workflow plugin: playbooks, subagents, and completion backed by evidence."
+      "description": "Agent workflow plugin: task skills, subagents, and completion backed by evidence."
     }
   ]
 }

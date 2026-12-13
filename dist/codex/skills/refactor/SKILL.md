@@ -17,23 +17,3 @@ Apply the [common work contract](../../principles/work-contract.md) within the t
 6. **Investigate a broken check.** If it asserts internals, replace it with a behavior assertion and explain why. If observable behavior changed unintentionally, restore it rather than changing the expected result. A necessary intentional behavior change follows the user's authorization and common obligations; choosing another method is not a new approval by itself.
 
 Inspect remaining consumers, unused exports and stale documentation. For affected rendered behavior, use /haechi:screen-compare in parity mode when an independent comparison adds evidence.
-
-## Delegation contracts
-
-The block below lists this playbook's delegated steps. [Shared steps](../delegate/references/handoffs.md) explains how entries are merged and what each field means.
-
-```haechi-handoffs
-{
-  "implement": {
-    "contextRequired": [
-      "repository",
-      "requirements",
-      "pinningEvidence",
-      "ownership"
-    ]
-  },
-  "attack": {},
-  "review": {},
-  "parity": {}
-}
-```

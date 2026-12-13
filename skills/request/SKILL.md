@@ -5,7 +5,7 @@ description: Use to write or revise a change request, fact question or bug repor
 
 # Request to another team
 
-Example: the order list needs a `currency` field that `GET /api/orders` does not return. The feature playbook stops and asks instead of working around it in the client. The user says "let's ask the API team for it". This skill writes that request.
+Example: the order list needs a `currency` field that `GET /api/orders` does not return. The feature skill stops and asks instead of working around it in the client. The user says "let's ask the API team for it". This skill writes that request.
 
 Write one document that the other team can answer without this chat. Use [the document skill](../document/SKILL.md) for the shared Parts, situational templates, narrative, evidence and scoped human review. Keep this skill's notes location and same-file update behavior below. Default to Markdown; honor an explicitly requested format.
 
