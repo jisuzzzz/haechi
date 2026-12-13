@@ -30,6 +30,19 @@ codex plugin add haechi@haechi
 
 For Codex, open a new terminal, run `codex`, and trust the haechi hooks in `/hooks`.
 
+**Keep it updated in Claude Code**
+
+Claude Code does not update plugins from third-party marketplaces such as haechi unless you turn it on. To get new versions automatically, run `/plugin` in Claude Code, open **Marketplaces**, select `haechi` and turn on auto-update. Claude Code then checks for updates during a session.
+
+To update by hand instead, run:
+
+```bash
+claude plugin marketplace update haechi
+claude plugin update haechi@haechi
+```
+
+The new version loads when you restart Claude Code or run `/reload-plugins`. A major version can change how the tools work, so read its notes in [Releases](https://github.com/jisuzzzz/haechi/releases) before you update.
+
 ### 2. Start a task in your repository
 
 ```text
