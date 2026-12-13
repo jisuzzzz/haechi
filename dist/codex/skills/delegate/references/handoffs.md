@@ -11,12 +11,7 @@ Entries in any playbook's block identify delegated methods, not an exclusive wor
       "implement-work"
     ],
     "principles": [
-      "dry",
-      "yagni",
-      "kiss",
-      "boundary-validation",
       "root-cause",
-      "failing-test-first",
       "behavior-tests"
     ],
     "checks": [],
@@ -38,7 +33,6 @@ Entries in any playbook's block identify delegated methods, not an exclusive wor
       "mutation-check"
     ],
     "principles": [
-      "sibling-paths",
       "behavior-tests"
     ],
     "checks": [],
@@ -62,13 +56,7 @@ Entries in any playbook's block identify delegated methods, not an exclusive wor
       "evidence-levels",
       "behavior-tests"
     ],
-    "checks": [
-      "agent-defects",
-      "sibling-paths",
-      "dry",
-      "yagni",
-      "kiss"
-    ],
+    "checks": [],
     "writeScope": "read-only",
     "contextRequired": [
       "repository",
@@ -86,9 +74,7 @@ Entries in any playbook's block identify delegated methods, not an exclusive wor
     "skills": [
       "screen-compare"
     ],
-    "principles": [
-      "real-artifact"
-    ],
+    "principles": [],
     "checks": [],
     "writeScope": "read-only",
     "contextRequired": [

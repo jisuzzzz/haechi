@@ -49,17 +49,22 @@ test('every scope receives the full common contract and referenced guidance exac
   }
  }
 })
-test('common guidance is required independently of legacy step references',t=>{
- const root=fixture(t),path=join(root,'skills/review/SKILL.md')
- writeFileSync(path,readFileSync(path,'utf8').replace('"principles":["proof"],"checks":["proof"]','"principles":[],"checks":[]'))
+test('the common contract is always delivered while other principles come from the step',t=>{
+ const root=fixture(t),path=join(root,'skills/review/SKILL.md'),original=readFileSync(path,'utf8')
+ writeFileSync(path,original.replace('"principles":["proof"],"checks":["proof"]','"principles":[],"checks":[]'))
  const packet=preparePacket(root,brief())
- for(const section of ['Do','Check'])assert.ok(packet.assets.some(a=>a.path==='principles/proof.md'&&a.section===section))
- for(const mutate of [p=>{p.assets=p.assets.filter(a=>a.path!=='principles/work-contract.md')},p=>{p.assets.find(a=>a.path==='principles/work-contract.md').text+=' Forged'},p=>{p.assets.find(a=>a.path==='principles/proof.md').sourceSha256='forged'}]){
+ for(const section of ['Do','Check'])assert.ok(packet.assets.some(a=>a.path==='principles/work-contract.md'&&a.section===section))
+ assert.ok(!packet.assets.some(a=>a.path==='principles/proof.md'),'a principle the contract only links is not copied into the packet')
+ assert.ok(renderPacket(root,packet).includes(`${root}/principles/<name>.md`),'the worker learns where linked principles live')
+ for(const mutate of [p=>{p.assets=p.assets.filter(a=>a.path!=='principles/work-contract.md')},p=>{p.assets.find(a=>a.path==='principles/work-contract.md').text+=' Forged'}]){
   const changed=structuredClone(packet);mutate(changed);assert.throws(()=>renderPacket(root,changed),/does not match/)
  }
  writeFileSync(join(root,'principles/work-contract.md'),readFileSync(join(root,'principles/work-contract.md'),'utf8')+'New completion evidence.\n')
  assert.throws(()=>renderPacket(root,packet),/does not match/)
+ writeFileSync(path,original)
  const updated=preparePacket(root,brief())
+ const forged=structuredClone(updated);forged.assets.find(a=>a.path==='principles/proof.md').sourceSha256='forged'
+ assert.throws(()=>renderPacket(root,forged),/does not match/)
  writeFileSync(join(root,'principles/proof.md'),readFileSync(join(root,'principles/proof.md'),'utf8')+'New check.\n')
  assert.throws(()=>renderPacket(root,updated),/does not match/)
 })

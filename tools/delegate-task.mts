@@ -98,13 +98,14 @@ function loadContract(pluginRoot: string, playbookName: string, step: string) {
   // The canonical contract owns common obligations; compatibility blocks only add task methods.
   const commonPath = 'principles/work-contract.md'
   const common = readFileSync(pathInRoot(root, commonPath), 'utf8')
-  const commonSections = ['Do', 'Check'].map(section => sectionText(common, commonPath, section))
-  const references = commonSections.flatMap(text => [...text.matchAll(/\[[^\]]+\]\(([a-z0-9]+(?:-[a-z0-9]+)*)\.md(?:#(?:Do|Check))?\)/g)].map(match => match[1]))
+  // Fail before dispatch when the contract lacks a section the packet delivers.
+  for (const section of ['Do', 'Check']) sectionText(common, commonPath, section)
   const unique = (values: string[]) => [...new Set(values)]
+  // Each step names the principles its work needs; the contract's other links stay readable on demand.
   const effective = {
     ...contract,
-    principles: unique(['work-contract', ...references, ...contract.principles]),
-    checks: unique(['work-contract', ...references, ...contract.checks]),
+    principles: unique(['work-contract', ...contract.principles]),
+    checks: unique(['work-contract', ...contract.checks]),
     completion: unique([...contract.completion, 'Apply principles/work-contract.md#Check to the assigned scope and report the required evidence and gaps.']),
   }
   // The form hash covers shared steps too, so a changed default contract makes old forms stale.
@@ -173,7 +174,7 @@ export function renderPacket(pluginRoot: string, packet: Packet) {
     `## Authorized artifact paths\n${bullets(brief.artifactPaths)}\nThese paths do not expand repository ownership or grant host permissions.`,
     `## Constraints\n${bullets(brief.constraints)}`,
     `## Completion evidence\n${bullets([...new Set([...contract.completion, ...brief.completion])])}`,
-    '## Required task guidance\nApply the common work contract and method-specific guidance within the task boundaries. The named step is a compatible entry point, not an exemption from applicable obligations. You may read additional relevant skills. Do not restart completed work.',
+    `## Required task guidance\nApply the common work contract and method-specific guidance within the task boundaries. The named step is a compatible entry point, not an exemption from applicable obligations. You may read additional relevant skills. Principles the contract links but this packet omits are in ${resolve(pluginRoot)}/principles/<name>.md; read one when the work calls for it. Do not restart completed work.`,
     ...guidance,
     `---\nEnd of packet: ${packet.packetSha256}\nReturn this identifier with the actual outcomes and gaps.`,
   ].join('\n\n') + '\n')

@@ -9,14 +9,13 @@ import { buildFiles, loadSource } from '../build/build.mjs'
 import {
   fullBlock,
   nextInjection,
-  reminderBlock,
   spawnAppendix,
 } from '../hooks/rules.mts'
 
 const sourceDir = join(import.meta.dirname, '..')
 const template = readFileSync(join(sourceDir, 'hooks', 'rules.md'), 'utf8')
 
-test('full block on first prompt and after compaction, reminder otherwise', () => {
+test('full block on first prompt and after compaction, nothing otherwise', () => {
   let state = { shown: false, compacted: false }
   const modes = []
   for (const compactBefore of [false, false, true, false]) {
@@ -25,7 +24,7 @@ test('full block on first prompt and after compaction, reminder otherwise', () =
     modes.push(step.mode)
     state = step.state
   }
-  assert.deepEqual(modes, ['full', 'reminder', 'full', 'reminder'])
+  assert.deepEqual(modes, ['full', 'skip', 'full', 'skip'])
 })
 
 test('full rules identify their source and direct the agent to repository instructions', () => {
@@ -35,14 +34,6 @@ test('full rules identify their source and direct the agent to repository instru
   assert.match(text, /repository instructions such as `AGENTS.md` and project configuration/)
   assert.match(text, /Respect repository prohibitions/)
   assert.doesNotMatch(text, /ANSWER FORMATS|NEVER RUN|REPO SETUP INCOMPLETE|\/haechi:setup|\{\{[#/]?\w+\}\}/)
-})
-
-test('reminders reassess applicable guidance and reconcile completion evidence', () => {
-  const text = reminderBlock('/p')
-  assert.match(text, /check which skills and shared guidance apply/)
-  assert.match(text, /reconcile the original requirements and actual work/)
-  assert.match(text, /\/p\/hooks\/rules\.md/)
-  assert.doesNotMatch(text, /First reply|Current\/Target\/Keep\/Proof|Verdict line|REPO SETUP INCOMPLETE|\/haechi:setup/)
 })
 
 test('subagent appendix carries the tools folder and points to the task packet', () => {
@@ -157,21 +148,20 @@ test('Claude registration and repository state are isolated and control commands
   const engine = (root) => ({ session: { root: async () => root }, fs: { read: async (path) => readFileSync(path) }, plugin: { root: pluginRoot } })
   const next = async (event) => event
   const full = fullBlock({ template, pluginRoot })
-  const reminder = reminderBlock(pluginRoot)
   const submit = (handlers, root = repo, event = {}) => handlers.get('prompt.submit')(engine(root), event, next)
   for (const command of ['help', 'clear', 'compact']) {
     const event = { command, context: ['original'], prompt: 'unchanged' }
     assert.strictEqual(await submit(first, repo, event), event)
   }
   assert.deepEqual((await submit(first)).context, [full])
-  assert.deepEqual((await submit(first)).context, [reminder])
+  assert.equal((await submit(first)).context, undefined, 'later prompts pass through unchanged')
   assert.deepEqual((await submit(second)).context, [full])
   const other = join(scratch, 'other')
   mkdirSync(other)
   mkdirSync(join(other, '.git'))
   assert.deepEqual((await submit(first, other)).context, [full])
   await first.get('session.compact')(engine(repo), {}, next)
-  assert.deepEqual((await submit(first, other)).context, [reminder])
+  assert.equal((await submit(first, other)).context, undefined)
   assert.deepEqual((await submit(first)).context, [full])
   await first.get('session.end')(engine(repo), { reason: 'clear' }, next)
   assert.deepEqual((await submit(first)).context, [full])
@@ -235,7 +225,7 @@ test('built hooks preserve compaction recovery and ignore retired settings', asy
   const claudeFull = fullBlock({ template, pluginRoot })
   const originalContext = ['existing context']
   assert.deepEqual((await submit({ context: originalContext })).context, [...originalContext, claudeFull])
-  assert.deepEqual((await submit()).context, [reminderBlock(pluginRoot)])
+  assert.deepEqual((await submit({ context: originalContext })).context, originalContext)
   await handlers.get('session.compact')(engine, {}, next)
   assert.deepEqual((await submit()).context, [claudeFull])
   const spawned = await handlers.get('agent.spawn')(engine, { prompt: 'review' }, next)
@@ -261,12 +251,12 @@ test('Claude continues through repeated prompts and compaction without a setting
     plugin: { root: pluginRoot },
   }
   const next = async (event) => event
-  const submit = async () => (await handlers.get('prompt.submit')(engine, {}, next)).context[0]
+  const submit = async () => (await handlers.get('prompt.submit')(engine, {}, next)).context?.[0]
 
   const full = await submit()
   assert.match(full, /repository instructions such as `AGENTS.md`/)
   assert.doesNotMatch(full, /REPO SETUP INCOMPLETE|\/haechi:setup/)
-  assert.equal(await submit(), reminderBlock(pluginRoot))
+  assert.equal(await submit(), undefined)
   await handlers.get('session.compact')(engine, {}, next)
   assert.equal(await submit(), full)
   const spawned = await handlers.get('agent.spawn')(engine, { prompt: 'review' }, next)

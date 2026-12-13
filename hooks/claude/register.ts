@@ -4,7 +4,6 @@ import {
   fullBlock,
   type InjectionState,
   nextInjection,
-  reminderBlock,
   spawnAppendix,
 } from './rules.ts'
 
@@ -12,18 +11,16 @@ export const register: Register = (on) => {
   // Registration owns its state; a reload only means an extra full block.
   const injections = new Map<string, InjectionState>()
   const current = (root: string) => injections.get(root) ?? { shown: false, compacted: false }
-  // Plugins a user installs cannot change the system prompt or first-message context, so rules ride on each prompt
+  // Plugins a user installs cannot change the system prompt or first-message context, so rules ride on a prompt
   on('prompt.submit', async ($, e, next) => {
     // Preserve host command dispatch; task skills carry the common contract through their own supported entry path.
     if (e.command) return next(e)
     const root = await $.session.root()
     const step = nextInjection(current(root))
     injections.set(root, step.state)
+    if (step.mode === 'skip') return next(e)
     const pluginRoot = $.plugin.root
-    const text =
-      step.mode === 'full'
-        ? fullBlock({ template: String(await $.fs.read(`${pluginRoot}/hooks/rules.md`)), pluginRoot })
-        : reminderBlock(pluginRoot)
+    const text = fullBlock({ template: String(await $.fs.read(`${pluginRoot}/hooks/rules.md`)), pluginRoot })
     return next({ ...e, context: [...(e.context ?? []), text] })
   })
 
