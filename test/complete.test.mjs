@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -49,6 +49,12 @@ assert.equal(readFileSync(process.argv[1]).toString('hex'), process.argv[2])`,
     file, Buffer.from(expected).toString('hex'))
 }
 
+// Declares one outcome, if not yet declared, and records passing evidence for it at the current diff.
+function accept(run, ...options) {
+  run('outcome', 'add', 'change', 'The change behaves as requested.', ...options)
+  assert.equal(run('evidence', 'change', 'pass', 'Checked the changed file.', ...options).status, 'recorded')
+}
+
 test('holds a missing review and accepts the same reviewed diff after staging and committing', t => {
   const { cwd, write, git, run, claude } = fixture(t)
   write('panel.txt', 'Filtered tasks\n')
@@ -65,11 +71,13 @@ test('holds a missing review and accepts the same reviewed diff after staging an
   assert.match(git('status', '--porcelain'), /\?\? new\.txt/)
   assert.deepEqual(run(), {
     code: 1, status: 'held', base: snapshot.base, diff: snapshot.diff,
-    stagedAlternatives: false, reason: 'missing-review',
+    stagedAlternatives: false, reason: 'missing-review', outcomes: [],
   })
   assert.equal(claude('record', snapshot.diff, 'pass', 'Verified the empty state and reviewed the filter.').status, 'recorded')
   assert.equal(run().reason, 'missing-verification')
   assert.equal(verifyBytes(claude, 'panel.txt', 'Filtered tasks\n').status, 'verified')
+  assert.equal(run().reason, 'missing-outcomes')
+  accept(claude)
   assert.equal(run().status, 'completed')
   git('add', '.')
   assert.equal(run().diff, snapshot.diff)
@@ -89,6 +97,7 @@ test('holds a changed current diff and rejects recording an earlier review again
   assert.equal(run('record', diff, 'pass', 'Earlier review.').reason, 'diff-changed')
   assert.equal(run().reason, 'stale-review')
   write('panel.txt', 'Filtered tasks\n')
+  accept(run)
   assert.equal(run().status, 'completed')
 })
 
@@ -117,6 +126,7 @@ test('includes different staged content and a working-tree replacement in review
   assert.match(snap.stagedPatch, /\+Version to commit/)
   assert.equal(run('record', snap.diff, 'pass', 'Reviewed both variants.').code, 0)
   assert.equal(verifyBytes(run, 'panel.txt', 'All tasks\n').code, 0)
+  accept(run)
   assert.equal(run().status, 'completed')
   write('panel.txt', 'Different staged version\n')
   git('add', 'panel.txt')
@@ -138,6 +148,7 @@ test('uses the remote default branch or a call-specific base and keeps records w
   assert.equal(explicit.base, baseline)
   assert.equal(run('record', explicit.diff, 'pass', 'Reviewed both changes.', '--base', 'main').code, 0)
   assert.equal(verifyBytes(run, 'panel.txt', 'Second change\n', '--base', 'main').code, 0)
+  accept(run, '--base', 'main')
   assert.equal(run('--base', 'main').status, 'completed')
   assert.equal(run().reason, 'stale-review')
   const sibling = join(cwd, 'scratch')
@@ -157,6 +168,7 @@ test('includes an untracked binary in a repository without a commit and holds ch
   assert.match(snap.patch, /GIT binary patch/)
   assert.equal(run('record', snap.diff, 'pass', 'Reviewed the fixture bytes.').code, 0)
   assert.equal(verifyBytes(run, 'assets/payload.bin', Buffer.from([0, 255, 17])).code, 0)
+  accept(run)
   assert.equal(run().code, 0)
   write('assets/payload.bin', Buffer.from([0, 255, 18]))
   assert.equal(run().reason, 'stale-review')
@@ -242,6 +254,7 @@ test('holds a command that edits the diff or leaves an incomplete test run', t =
   write('panel.test.cjs', "require('node:test')('reads the implemented filter', () => require('node:assert/strict').match(require('node:fs').readFileSync('panel.txt', 'utf8'), /Filtered/))\n")
   assert.equal(tests('--require-tests').status, 'verified')
   assert.equal(run('record', run('snapshot').diff, 'pass', 'Reviewed the filter and test.').code, 0)
+  accept(run)
   assert.equal(run().status, 'completed')
 })
 
@@ -272,4 +285,215 @@ test('an older successful command cannot replace a newer failed attempt', async 
   assert.equal(code, 1)
   assert.equal(JSON.parse(output).reason, 'verification-superseded')
   assert.equal(run().reason, 'verification-failed')
+})
+
+// Reviews and verifies the current diff, so that only outcome evidence decides completion.
+function reviewAndVerify(run, file, expected) {
+  assert.equal(run('record', run('snapshot').diff, 'pass', 'Reviewed the change.').code, 0)
+  assert.equal(verifyBytes(run, file, expected).status, 'verified')
+}
+
+const outcome = (report, id) => report.outcomes.find(item => item.id === id)
+const contains = (run, file, text) => run('reproduce', 'empty-list', '--', process.execPath, '-e',
+  `require('node:assert/strict').match(require('node:fs').readFileSync(process.argv[1], 'utf8'), new RegExp(process.argv[2]))`,
+  file, text)
+
+test('holds an outcome without passing evidence and names it until every outcome passes', t => {
+  const { write, run } = fixture(t)
+  write('panel.txt', 'Filtered tasks\n')
+  reviewAndVerify(run, 'panel.txt', 'Filtered tasks\n')
+  assert.equal(run('outcome', 'add', 'filter', 'The list shows only matching tasks.').code, 0)
+  assert.equal(run('outcome', 'add', 'count', 'The header shows the match count.').code, 0)
+  assert.equal(run('outcome', 'add', 'count', 'Duplicate.').code, 2)
+  assert.equal(run('evidence', 'filter', 'pass', 'Opened the list with a filter; only matches remained.').code, 0)
+  let report = run()
+  assert.equal(report.reason, 'outcomes-incomplete')
+  assert.equal(outcome(report, 'filter').status, 'pass')
+  assert.equal(outcome(report, 'count').status, 'missing')
+  assert.ok(outcome(report, 'count').needs.length)
+  assert.equal(run('evidence', 'count', 'unverified', 'The header is not rendered in this fixture.').code, 0)
+  report = run()
+  assert.equal(report.reason, 'outcomes-incomplete')
+  assert.equal(outcome(report, 'count').status, 'unverified')
+  assert.equal(run('evidence', 'count', 'maybe', 'Unknown result.').code, 2)
+  assert.equal(run('evidence', 'missing-id', 'pass', 'No such outcome.').code, 2)
+  assert.equal(run('evidence', 'count', 'pass', 'The header read "1 match".').code, 0)
+  report = run()
+  assert.equal(report.status, 'completed')
+  assert.deepEqual(report.outcomes.map(item => [item.id, item.status]), [['filter', 'pass'], ['count', 'pass']])
+})
+
+test('reports evidence from before a later edit as stale until it is reused with a reason', t => {
+  const { write, run } = fixture(t)
+  write('panel.txt', 'Filtered tasks\n')
+  reviewAndVerify(run, 'panel.txt', 'Filtered tasks\n')
+  accept(run)
+  assert.equal(run().status, 'completed')
+  assert.equal(run('reuse', 'change', 'Nothing changed.').code, 2)
+  write('notes.txt', 'Release note\n')
+  reviewAndVerify(run, 'panel.txt', 'Filtered tasks\n')
+  let report = run()
+  assert.equal(report.reason, 'outcomes-incomplete')
+  assert.equal(outcome(report, 'change').status, 'stale')
+  assert.equal(run('reuse', 'change', ' ').code, 2)
+  assert.equal(run('reuse', 'change', 'Only a release note was added; the panel is unchanged.').code, 0)
+  report = run()
+  assert.equal(report.status, 'completed')
+  assert.deepEqual(outcome(report, 'change').reused, ['Only a release note was added; the panel is unchanged.'])
+  write('notes.txt', 'Edited release note\n')
+  reviewAndVerify(run, 'panel.txt', 'Filtered tasks\n')
+  assert.equal(outcome(run(), 'change').status, 'stale')
+  accept(run)
+  report = run()
+  assert.equal(report.status, 'completed')
+  assert.equal(outcome(report, 'change').reused, undefined)
+})
+
+test('requires a bug reproduction that failed before the repair and passes after it', t => {
+  const { write, run } = fixture(t)
+  assert.equal(run('outcome', 'add', 'empty-list', 'An empty filter result shows a message.', '--bug').code, 0)
+  assert.equal(contains(run, 'panel.txt', 'No tasks match').run, 'failed')
+  write('panel.txt', 'No tasks match\n')
+  reviewAndVerify(run, 'panel.txt', 'No tasks match\n')
+  assert.equal(run('evidence', 'empty-list', 'pass', 'An empty filter now shows the message.').code, 0)
+  let report = run()
+  assert.equal(report.reason, 'outcomes-incomplete')
+  assert.equal(outcome(report, 'empty-list').reproduction, null)
+  assert.equal(contains(run, 'panel.txt', 'No tasks match').run, 'pass')
+  report = run()
+  assert.equal(report.status, 'completed')
+  assert.equal(outcome(report, 'empty-list').reproduction, 'command')
+  assert.equal(contains(run, 'panel.txt', 'Other text').run, 'failed')
+  assert.equal(run().status, 'completed', 'a different command failing now does not undo the reproduction')
+  write('panel.txt', 'No tasks match.\n')
+  reviewAndVerify(run, 'panel.txt', 'No tasks match.\n')
+  assert.equal(outcome(run(), 'empty-list').status, 'stale')
+  assert.equal(run('reuse', 'empty-list', 'Only punctuation changed.').code, 0)
+  report = run()
+  assert.equal(report.status, 'completed', 'reuse carries the passing run to the current diff')
+  assert.equal(outcome(report, 'empty-list').reproduction, 'command')
+})
+
+test('does not count a reproduction command that passed or could not start before the repair', t => {
+  const { write, run } = fixture(t)
+  assert.equal(run('outcome', 'add', 'empty-list', 'An empty filter result shows a message.', '--bug').code, 0)
+  assert.equal(contains(run, 'panel.txt', 'All tasks').run, 'pass')
+  assert.equal(run('reproduce', 'empty-list', '--', 'haechi-missing-command-for-test').run, 'incomplete')
+  write('panel.txt', 'All tasks\nNo tasks match\n')
+  reviewAndVerify(run, 'panel.txt', 'All tasks\nNo tasks match\n')
+  assert.equal(run('evidence', 'empty-list', 'pass', 'The message appears.').code, 0)
+  assert.equal(contains(run, 'panel.txt', 'All tasks').run, 'pass')
+  assert.equal(run('reproduce', 'empty-list', '--', 'haechi-missing-command-for-test').run, 'incomplete')
+  // A failure and a pass on the same repaired diff show a flaky or late check, not a defect before the repair.
+  assert.equal(contains(run, 'scratch.txt', 'ready').run, 'failed')
+  write('scratch.txt', 'ready\n')
+  assert.equal(contains(run, 'scratch.txt', 'ready').run, 'pass')
+  const report = run()
+  assert.equal(report.reason, 'outcomes-incomplete')
+  assert.equal(outcome(report, 'empty-list').reproduction, null)
+  assert.equal(run('outcome', 'add', 'plain', 'A plain outcome.').code, 0)
+  assert.equal(run('reproduce', 'plain', '--manual', 'Not a bug.').code, 2)
+  assert.equal(run('reproduce', 'empty-list').code, 2)
+})
+
+test('accepts a manual reproduction from before the repair and labels it manual', t => {
+  const { write, run } = fixture(t)
+  assert.equal(run('outcome', 'add', 'overflow', 'The button stays inside the panel.', '--bug').code, 0)
+  assert.equal(run('reproduce', 'overflow', '--manual', 'At 320px the button extends past the right edge.').code, 0)
+  assert.equal(run('outcome', 'add', 'late', 'The title wraps.', '--bug').code, 0)
+  write('panel.txt', 'Fixed layout\n')
+  reviewAndVerify(run, 'panel.txt', 'Fixed layout\n')
+  assert.equal(run('evidence', 'overflow', 'pass', 'At 320px the button is inside the panel.').code, 0)
+  assert.equal(run('reproduce', 'late', '--manual', 'Written after the repair.').code, 0)
+  assert.equal(run('evidence', 'late', 'pass', 'The title wraps.').code, 0)
+  let report = run()
+  assert.equal(report.reason, 'outcomes-incomplete')
+  assert.equal(outcome(report, 'overflow').reproduction, 'manual')
+  assert.equal(outcome(report, 'late').reproduction, null)
+  assert.equal(run('outcome', 'drop', 'late', 'The user removed the title change from the request.').code, 0)
+  report = run()
+  assert.equal(report.status, 'completed')
+  assert.equal(outcome(report, 'late').status, 'dropped')
+  assert.equal(outcome(report, 'late').dropped, 'The user removed the title change from the request.')
+  assert.equal(run('evidence', 'late', 'pass', 'Dropped outcomes take no evidence.').code, 2)
+  assert.equal(run('outcome', 'drop', 'overflow', 'The user removed the layout fix too.').code, 0)
+  assert.equal(run().reason, 'missing-outcomes')
+})
+
+test('keeps outcomes per branch so a later task in the same worktree starts without them', t => {
+  const { write, git, run } = fixture(t)
+  write('panel.txt', 'Filtered tasks\n')
+  reviewAndVerify(run, 'panel.txt', 'Filtered tasks\n')
+  accept(run)
+  assert.equal(run().status, 'completed')
+  git('stash', '-q')
+  git('checkout', '-qb', 'next-task', 'main')
+  git('stash', 'pop', '-q')
+  reviewAndVerify(run, 'panel.txt', 'Filtered tasks\n')
+  const report = run()
+  assert.equal(report.reason, 'missing-outcomes')
+  assert.deepEqual(report.outcomes, [])
+})
+
+test('does not count a failure recorded after the command first passed or on a diff where it also passed', t => {
+  const { write, run } = fixture(t)
+  assert.equal(run('outcome', 'add', 'empty-list', 'An empty filter result shows a message.', '--bug').code, 0)
+  write('panel.txt', 'No tasks match\n')
+  reviewAndVerify(run, 'panel.txt', 'No tasks match\n')
+  assert.equal(run('evidence', 'empty-list', 'pass', 'The message appears.').code, 0)
+  assert.equal(contains(run, 'panel.txt', 'No tasks match').run, 'pass')
+  write('panel.txt', 'Broken\n')
+  assert.equal(contains(run, 'panel.txt', 'No tasks match').run, 'failed')
+  write('panel.txt', 'No tasks match\n')
+  let report = run()
+  assert.equal(report.reason, 'outcomes-incomplete', 'a failure after the first pass is a regression, not a reproduction')
+  assert.equal(outcome(report, 'empty-list').reproduction, null)
+
+  // A failure and a pass on one diff stay excluded after a later edit moves the evidence to a new diff.
+  assert.equal(contains(run, 'scratch.txt', 'ready').run, 'failed')
+  write('scratch.txt', 'ready\n')
+  assert.equal(contains(run, 'scratch.txt', 'ready').run, 'pass')
+  write('panel.txt', 'No tasks match.\n')
+  reviewAndVerify(run, 'panel.txt', 'No tasks match.\n')
+  assert.equal(run('evidence', 'empty-list', 'pass', 'The message appears.').code, 0)
+  assert.equal(contains(run, 'scratch.txt', 'ready').run, 'pass')
+  report = run()
+  assert.equal(report.reason, 'outcomes-incomplete')
+  assert.equal(outcome(report, 'empty-list').reproduction, null)
+})
+
+test('does not count a command that could not start before the repair once the repair adds it', t => {
+  const { cwd, write, run } = fixture(t)
+  assert.equal(run('outcome', 'add', 'check-script', 'The check script passes.', '--bug').code, 0)
+  assert.equal(run('reproduce', 'check-script', '--', './check.sh').run, 'incomplete')
+  write('check.sh', '#!/bin/sh\nexit 0\n')
+  spawnSync('chmod', ['+x', join(cwd, 'check.sh')])
+  reviewAndVerify(run, 'check.sh', '#!/bin/sh\nexit 0\n')
+  assert.equal(run('evidence', 'check-script', 'pass', 'The script exits 0.').code, 0)
+  assert.equal(run('reproduce', 'check-script', '--', './check.sh').run, 'pass')
+  assert.equal(outcome(run(), 'check-script').reproduction, null)
+  assert.equal(run('reproduce', 'check-script', '--manual', 'Written after the evidence.').code, 2)
+})
+
+test('validates outcome input and the saved outcome record', t => {
+  const { cwd, write, run } = fixture(t)
+  assert.equal(run('outcome', 'add', 'Bad_Id', 'Expected.').code, 2)
+  assert.equal(run('outcome', 'add', 'flagged', '--bug').code, 2)
+  assert.equal(run('outcome', 'add', 'dash', '-x starts the expected text').code, 0)
+  assert.equal(run('evidence', 'dash', 'pass', 'Checked.').reason, 'no-changes')
+  const empty = run()
+  assert.equal(empty.reason, 'no-changes')
+  assert.deepEqual(empty.outcomes.map(item => item.id), ['dash'])
+  write('panel.txt', 'Filtered tasks\n')
+  assert.equal(run('evidence', 'dash', 'pass', '--base is part of this summary').code, 0)
+  assert.equal(outcome(run(), 'dash').summary, '--base is part of this summary')
+  const directory = join(cwd, '.git', 'haechi', 'implementation-outcomes')
+  const [file] = readdirSync(directory)
+  const ledger = JSON.parse(readFileSync(join(directory, file), 'utf8'))
+  writeFileSync(join(directory, file), JSON.stringify({ ...ledger, outcomes: [...ledger.outcomes, ...ledger.outcomes] }))
+  assert.equal(run().code, 2)
+  writeFileSync(join(directory, file), JSON.stringify({ ...ledger, outcomes: [{ ...ledger.outcomes[0], evidence: null }] }))
+  assert.equal(run().code, 2)
+  writeFileSync(join(directory, file), JSON.stringify({ ...ledger, outcomes: [{ ...ledger.outcomes[0], dropped: null }] }))
+  assert.equal(run().code, 2)
 })
