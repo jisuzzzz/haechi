@@ -1,6 +1,6 @@
 ---
 name: spec
-description: Establish the problem, scope, expected behavior and acceptance criteria, with an optional saved spec. Use when the user requests a spec. Strongly recommended for new or changed workflows and interacting behavior such as permissions, validation, failure handling or cross-system contracts, to bring scope, edge cases and checkable completion criteria together before implementation, even when individual requirements are known. Also recommended in other playbooks when expected behavior, preserved contracts, scope or success criteria need clarification. Requirements can be known but still need synthesis. A narrow task with sufficiently established requirements and completion criteria can proceed directly without this skill; it does not require a document, repeated questions or approval.
+description: Establish the problem, scope, expected behavior and acceptance criteria, with an optional saved spec. Use when the user requests a spec. Strongly recommended for new or changed workflows and interacting behavior such as permissions, validation, failure handling or cross-system contracts, to bring scope, edge cases and checkable completion criteria together before implementation, even when individual requirements are known. Also recommended within other task skills when expected behavior, preserved contracts, scope or success criteria need clarification. Requirements can be known but still need synthesis. A narrow task with sufficiently established requirements and completion criteria can proceed directly without this skill; it does not require a document, repeated questions or approval.
 ---
 
 # Write a spec
@@ -11,7 +11,7 @@ Only the main session runs this skill.
 
 A spec answers **what and why**: problem, goal, scope, expected behavior, edge-case decisions, acceptance criteria, constraints. Requirements already established in the conversation or repository can serve as the spec; they need no repeated approval. A plan answers **how and in what order**: files, type sketches, units, delegation, checks, risks. Choose the implementation plan yourself.
 
-**Selection.** Use the conditions in this skill's description. This is a recommendation, not a mandatory stage in every feature or other playbook. Do not equate known individual requirements with a sufficiently established overall scope and acceptance criteria. Conversely, reuse a complete existing account of the requirements and proceed directly when further synthesis adds no value. File counts, code size, a new screen or a changed export alone do not decide selection.
+**Selection.** Use the conditions in this skill's description. This is a recommendation, not a mandatory stage in every feature or other task. Do not equate known individual requirements with a sufficiently established overall scope and acceptance criteria. Conversely, reuse a complete existing account of the requirements and proceed directly when further synthesis adds no value. File counts, code size, a new screen or a changed export alone do not decide selection.
 
 ## Steps
 

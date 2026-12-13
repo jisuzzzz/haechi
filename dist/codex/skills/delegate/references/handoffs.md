@@ -1,8 +1,16 @@
-# Shared delegation steps
+# Delegation steps
 
-These are the default contracts for steps that several playbooks delegate. A playbook's `haechi-handoffs` entry with the same step name opts into the default and overrides only the fields it names; an entry with another name must be complete. `delegate-task.mjs` merges them and includes this file in the playbook form hash, so a change here makes earlier input forms stale.
+Each entry is the contract for one delegated step: the skills and principles a worker receives, its write mode, the context fields the main session fills and the fixed completion criteria. `delegate-task.mjs describe <plugin-root> <step>` reads the entry; this file's hash is the form's `contractSha256`, so a change here makes earlier input forms stale. Editing a method skill does not.
 
-Entries in any playbook's block identify delegated methods, not an exclusive workflow or a mandatory agent sequence. Packet assembly also supplies the canonical common work contract. The main session fills the named context fields and task-specific acceptance criteria; detailed procedures and principle bodies stay in their referenced files. `read-only` means repository files remain unchanged; authorized temporary or report outputs must be named separately in `artifactPaths`.
+Steps identify delegated operations, not an exclusive workflow or a mandatory agent sequence. Any method skill can use any step. Packet assembly also supplies the canonical common work contract. The main session fills the named context fields and task-specific acceptance criteria, for example a bug's failing reproduction or a restructuring's characterization tests in `acceptanceChecks`; detailed procedures and principle bodies stay in their referenced files. `read-only` means repository files remain unchanged; authorized temporary or report outputs must be named separately in `artifactPaths`.
+
+- `implement`: make the assigned change.
+- `attack`: challenge an implemented change with adversarial tests.
+- `review`: review a diff against the requirements without editing.
+- `parity`: compare rendered screens before and after a change.
+- `design`: compare rendered screens with a supplied design or variants.
+- `measure`: run a pre-registered measurement and return raw results.
+- `audit`: re-aggregate a measurement and rate its claims.
 
 ```haechi-handoffs
 {
@@ -88,6 +96,66 @@ Entries in any playbook's block identify delegated methods, not an exclusive wor
     ],
     "completion": [
       "Use parity mode. Return PASS or FAIL against real rendered comparisons and the noise baseline, or BLOCKED."
+    ]
+  },
+  "design": {
+    "skills": [
+      "screen-compare"
+    ],
+    "principles": [],
+    "checks": [],
+    "writeScope": "read-only",
+    "contextRequired": [
+      "repository",
+      "designSource",
+      "urls",
+      "states",
+      "artifactLocation",
+      "loginContext"
+    ],
+    "completion": [
+      "Use design mode, or variants mode for supplied variant URLs. For a supplied design, return MATCH or MISMATCH with actual rendered comparisons, or BLOCKED with missing evidence."
+    ]
+  },
+  "measure": {
+    "skills": [
+      "run-experiment"
+    ],
+    "principles": [
+      "explain-the-number"
+    ],
+    "checks": [],
+    "writeScope": "read-only",
+    "contextRequired": [
+      "repository",
+      "preregisteredPlan",
+      "artifactLocation"
+    ],
+    "completion": [
+      "Return raw tables and execution log without interpretation or an adoption decision."
+    ]
+  },
+  "audit": {
+    "skills": [
+      "audit-experiment"
+    ],
+    "principles": [
+      "explain-the-number"
+    ],
+    "checks": [
+      "benchmark-checklist"
+    ],
+    "writeScope": "read-only",
+    "contextRequired": [
+      "repository",
+      "preregisteredPlan",
+      "rawData",
+      "proposedConclusion",
+      "harness",
+      "runnerReport"
+    ],
+    "completion": [
+      "Re-aggregate independently and rate claims supported, weak or invalid without a new measurement."
     ]
   }
 }

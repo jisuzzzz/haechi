@@ -2,7 +2,7 @@
 
 Haechi is a Claude Code and Codex plugin for AI coding agent workflows. Reproduce bugs, build features, review code, and verify changes with your repository's own commands.
 
-Install the plugin and describe a task in your repository. Haechi gives the agent task playbooks, repository settings and verification tools, with guidance to report what was checked before calling the work done.
+Install the plugin and describe a task in your repository. Haechi gives the agent task skills, repository settings and verification tools, with guidance to report what was checked before calling the work done.
 
 **Early release:** workflow guidance continues to evolve. See the [0.1.0 release notes](docs/release-0.1.0.md) for compatibility and verification scope.
 
@@ -128,8 +128,8 @@ Edit the root source folders. The installed plugins in `dist/` are generated fro
 
 | Path | Purpose |
 |---|---|
-| [skills/](skills/) | Task playbooks and supporting skills. |
-| [agents/](agents/) | One generic worker, without fixed model, effort or tool lists. Playbooks define task contracts; the main supplies context and permissions at dispatch. |
+| [skills/](skills/) | Task methods and supporting skills. |
+| [agents/](agents/) | One generic worker, without fixed model, effort or tool lists. Step contracts in `skills/delegate/references/handoffs.md` define delegated work; the main supplies context and permissions at dispatch. |
 | [hooks/](hooks/) | Shared session rules and platform adapters in `claude/` and `codex/`. |
 | [tools/](tools/), [principles/](principles/) | TypeScript tool sources and shared implementation/review principles. |
 | [plugin.json](plugin.json) | Shared plugin metadata. |

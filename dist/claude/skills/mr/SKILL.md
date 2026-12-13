@@ -1,6 +1,6 @@
 ---
 name: mr
-description: Opens a merge request (GitLab, glab) or pull request (GitHub, gh) for the current branch — title and body in the repo's format, reviewer and assignee set, then CI watching on GitLab. Use for /haechi:mr, when the user asks for an MR or PR, or at the end of a playbook once the work is committed.
+description: Opens a merge request (GitLab, glab) or pull request (GitHub, gh) for the current branch — title and body in the repo's format, reviewer and assignee set, then CI watching on GitLab. Use for /haechi:mr, when the user asks for an MR or PR, or at the end of a task once the work is committed.
 ---
 
 # Merge request
@@ -10,7 +10,7 @@ Follow the repository instructions and templates. "MR" below means a GitLab merg
 ## 0. Approval
 
 - The user asked for the MR ("/haechi:mr", "open an MR"): that approves pushing the branch and creating this MR. Do not ask again.
-- You reached this step on your own, at the end of a playbook: ask first. Show the branch, the target, the title and the reviewer.
+- You reached this step on your own, at the end of a task: ask first. Show the branch, the target, the title and the reviewer.
 - Visible UI changes: the session rules require showing the screen to the user before the push. Check that it happened. If not, do that first.
 
 ## 1. Analyze

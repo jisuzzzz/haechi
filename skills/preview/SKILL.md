@@ -9,7 +9,7 @@ Apply the [common work contract](../../principles/work-contract.md) within the t
 
 Run this skill for requests to design or change visible UI or user interactions, including the preview shell or generator itself, even without an explicit preview command. Show a rendered, interactive proposal before implementing the UI change; a code diff or prose description alone is insufficient. Feature and spec are not prerequisites. A preview does not require a saved spec or a new approval of settled requirements.
 
-The main session creates the disposable prototype and checks, captures and compares previews directly. Use preview on its own or within a task playbook. A standalone prototype request ends with the checked proposal; product implementation proceeds on the user's authorization under the common product-change obligations, using appropriate implementation methods.
+The main session creates the disposable prototype and checks, captures and compares previews directly. Use preview on its own or within other task work. A standalone prototype request ends with the checked proposal; product implementation proceeds on the user's authorization under the common product-change obligations, using appropriate implementation methods.
 
 The goal is speed: the user sees and touches the idea before anyone writes product code. Preview code is disposable.
 

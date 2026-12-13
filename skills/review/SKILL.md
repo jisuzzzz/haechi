@@ -29,13 +29,3 @@ Review without code edits. The easy mistake is fixing what you find during the r
 ## Optional: are the tests strong enough?
 
 Only when the user asks. Copy the repo to a temporary folder outside the repository and run /haechi:mutation-check there with `--base <base>` so it mutates the reviewed change, never in the working tree. Report surviving mutants as open questions or test defects, per review-diff.
-
-## Delegation contracts
-
-The block below lists this playbook's delegated steps. [Shared steps](../delegate/references/handoffs.md) explains how entries are merged and what each field means.
-
-```haechi-handoffs
-{
-  "review": {}
-}
-```

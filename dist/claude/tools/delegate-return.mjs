@@ -89,7 +89,7 @@ export function prepareReturn(pluginRoot        , request               ) {
     const actual = existsSync(path) ? hash(readFileSync(path)) : null
     if (actual !== t.after) throw new Error(`Target changed after execution: ${t.path}`)
   }
-  const paths = [...new Set(['skills/delegate/SKILL.md', request.packet.playbookSource.path, ...request.packet.assets.map(a => a.path)])]
+  const paths = [...new Set(['skills/delegate/SKILL.md', request.packet.contractSource.path, ...request.packet.assets.map(a => a.path)])]
   const guidance = []
   for (const path of paths) {
     const text = readFileSync(inside(root, path), 'utf8')

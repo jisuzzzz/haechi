@@ -49,9 +49,9 @@ const sectionText = (source        , path        , section        ) => {
 }
 
 export function validateBrief(brief       ) {
-  allowedKeys(brief, ['playbook','step','playbookSha256','objective','context','writeScope','ownedPaths','artifactPaths','constraints','completion'], 'brief')
-  for (const key of ['playbook','step']         ) if (!nonempty(brief[key]) || !names.test(brief[key])) throw new Error(`Invalid ${key}`)
-  if (Object.hasOwn(brief, 'playbookSha256') && !/^[a-f0-9]{64}$/.test(brief.playbookSha256 )) throw new Error('Invalid playbookSha256')
+  allowedKeys(brief, ['step','contractSha256','objective','context','writeScope','ownedPaths','artifactPaths','constraints','completion'], 'brief')
+  if (!nonempty(brief.step) || !names.test(brief.step)) throw new Error('Invalid step')
+  if (Object.hasOwn(brief, 'contractSha256') && !/^[a-f0-9]{64}$/.test(brief.contractSha256 )) throw new Error('Invalid contractSha256')
   if (!nonempty(brief.objective)) throw new Error('objective is required')
   object(brief.context, 'context')
   if (!Object.keys(brief.context).length || Object.values(brief.context).some(v => !nonempty(v))) throw new Error('context: nonempty named evidence is required')
@@ -67,7 +67,7 @@ export function validateBrief(brief       ) {
   }
 }
 
-const sharedPath = 'skills/delegate/references/handoffs.md'
+const contractsPath = 'skills/delegate/references/handoffs.md'
 const handoffs = (source        , path        ) => {
   const blocks = [...source.matchAll(/^```haechi-handoffs\r?\n([\s\S]*?)^```\s*$/gm)]
   if (blocks.length !== 1) throw new Error(`${path}: expected one haechi-handoffs block`)
@@ -76,21 +76,14 @@ const handoffs = (source        , path        ) => {
   return contracts
 }
 
-function loadContract(pluginRoot        , playbookName        , step        ) {
-  if (!nonempty(playbookName) || !names.test(playbookName) || !nonempty(step) || !names.test(step)) throw new Error('Invalid playbook or step')
+function loadContract(pluginRoot        , step        ) {
+  if (!nonempty(step) || !names.test(step)) throw new Error('Invalid step')
   const root = realpathSync(pluginRoot)
-  const playbookPath = `skills/${playbookName}/SKILL.md`
-  const playbook = readFileSync(pathInRoot(root, playbookPath), 'utf8')
-  const contracts = handoffs(playbook, playbookPath)
-  if (!Object.hasOwn(contracts, step)) throw new Error(`Unknown playbook step: ${step}; available: ${Object.keys(contracts).join(', ')}`)
-  // A playbook entry overrides fields of the shared step with the same name; other steps are complete.
-  let shared = ''
-  try { shared = readFileSync(pathInRoot(root, sharedPath), 'utf8') } catch (error) {
-    if ((error                         ).code !== 'ENOENT') throw error
-  }
-  const defaults = shared ? handoffs(shared, sharedPath) : {}
+  const source = readFileSync(pathInRoot(root, contractsPath), 'utf8')
+  const contracts = handoffs(source, contractsPath)
+  if (!Object.hasOwn(contracts, step)) throw new Error(`Unknown step: ${step}; available: ${Object.keys(contracts).join(', ')}`)
   object(contracts[step], 'contract')
-  const contract = { ...(Object.hasOwn(defaults, step) ? defaults[step] : {}), ...contracts[step] }
+  const contract = contracts[step]
   allowedKeys(contract, ['skills','principles','checks','writeScope','contextRequired','completion'], 'contract')
   for (const key of ['skills','principles','checks','contextRequired','completion']         ) list(contract[key], key, ['principles','checks'].includes(key))
   if (!['read-only','scoped'].includes(contract.writeScope)) throw new Error('Invalid contract writeScope')
@@ -108,16 +101,16 @@ function loadContract(pluginRoot        , playbookName        , step        ) {
     checks: unique(['work-contract', ...contract.checks]),
     completion: unique([...contract.completion, 'Apply principles/work-contract.md#Check to the assigned scope and report the required evidence and gaps.']),
   }
-  // The form hash covers shared steps too, so a changed default contract makes old forms stale.
-  return { root, contract: effective, playbookSource: { path: playbookPath, sha256: digest(shared ? `${playbook}\0${shared}` : playbook) } }
+  // The form hash covers only the step contracts, so editing a method skill leaves earlier forms valid.
+  return { root, contract: effective, contractSource: { path: contractsPath, sha256: digest(source) } }
 }
 
 // Coordinator view: task input and acceptance contract, never worker procedure bodies.
-export function describeStep(pluginRoot        , playbook        , step        ) {
-  const { contract, playbookSource } = loadContract(pluginRoot, playbook, step)
+export function describeStep(pluginRoot        , step        ) {
+  const { contract, contractSource } = loadContract(pluginRoot, step)
   return {
-    status: 'input-required', playbookSource,
-    input: { playbook, step, playbookSha256: playbookSource.sha256, objective: '',
+    status: 'input-required', contractSource,
+    input: { step, contractSha256: contractSource.sha256, objective: '',
       context: Object.fromEntries(contract.contextRequired.map(key => [key, ''])),
       writeScope: contract.writeScope, ownedPaths: [], artifactPaths: [], constraints: [], completion: [] },
     requiredGuidance: { skills: contract.skills, principles: contract.principles, checks: contract.checks },
@@ -127,10 +120,10 @@ export function describeStep(pluginRoot        , playbook        , step        )
 
 export function preparePacket(pluginRoot        , brief       )         {
   validateBrief(brief)
-  const { root, contract, playbookSource } = loadContract(pluginRoot, brief.playbook, brief.step)
-  if (brief.playbookSha256 && brief.playbookSha256 !== playbookSource.sha256) throw new Error('Playbook changed since input form; describe the step again and review the changed contract')
-  if (contract.writeScope !== brief.writeScope) throw new Error('writeScope contradicts the playbook step')
-  for (const field of contract.contextRequired) if (!Object.hasOwn(brief.context, field) || !nonempty(brief.context[field])) throw new Error(`Missing playbook context: ${field}`)
+  const { root, contract, contractSource } = loadContract(pluginRoot, brief.step)
+  if (brief.contractSha256 && brief.contractSha256 !== contractSource.sha256) throw new Error('Step contracts changed since input form; describe the step again and review the changed contract')
+  if (contract.writeScope !== brief.writeScope) throw new Error('writeScope contradicts the step contract')
+  for (const field of contract.contextRequired) if (!Object.hasOwn(brief.context, field) || !nonempty(brief.context[field])) throw new Error(`Missing step context: ${field}`)
   const assets             = [], seen = new Set        ()
   const add = (path        , section         ) => {
     const key = `${path}${section ? `#${section}` : ''}`
@@ -144,7 +137,7 @@ export function preparePacket(pluginRoot        , brief       )         {
   for (const key of ['skills','principles','checks']         ) for (const name of contract[key]) {
     add(key === 'skills' ? `skills/${name}/SKILL.md` : `principles/${name}.md`, key === 'skills' ? undefined : key === 'principles' ? 'Do' : 'Check')
   }
-  const packet = { version: 1, brief, contract, playbookSource, assets }
+  const packet = { version: 1, brief, contract, contractSource, assets }
   const result = { ...packet, packetSha256: digest(canonical(packet)) }
   bounded(JSON.stringify(result, null, 2))
   return result
@@ -167,7 +160,7 @@ export function renderPacket(pluginRoot        , packet        ) {
       assets.map(a => `${a.section ? `## ${a.section}\n\n` : ''}${a.text}`).join('\n\n')
   })
   return bounded([
-    `# Delegated task\n\nPacket: ${packet.packetSha256}\nPlaybook step: ${brief.playbook}/${brief.step}`,
+    `# Delegated task\n\nPacket: ${packet.packetSha256}\nStep: ${brief.step}`,
     `## Objective\n${brief.objective}`,
     `## Context\n${Object.entries(brief.context).map(([k,v]) => `- ${k}: ${v}`).join('\n')}`,
     `## Repository write scope\n${brief.writeScope}\n${bullets(brief.ownedPaths)}`,
@@ -203,7 +196,7 @@ export function assembleTask(pluginRoot        , brief       , outputDirectory  
   return {
     status: 'prepared-not-dispatched', packetSha256: packet.packetSha256, files,
     task: { ...brief, completion: [...new Set([...packet.contract.completion, ...brief.completion])] },
-    playbookSource: packet.playbookSource,
+    contractSource: packet.contractSource,
     guidance: packet.assets.map(({ path, section, sourceSha256, text }) => ({ path, ...(section ? { section } : {}), sourceSha256, bytes: Buffer.byteLength(text) })),
     messageBytes: Buffer.byteLength(message),
   }
@@ -212,12 +205,12 @@ export function assembleTask(pluginRoot        , brief       , outputDirectory  
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const [mode, root, input, output, ...extra] = process.argv.slice(2)
-    const usage = 'Usage: delegate-task.mjs describe ROOT PLAYBOOK STEP | assemble ROOT BRIEF_JSON NEW_OUTPUT_DIR | prepare|render ROOT INPUT_JSON'
+    const usage = 'Usage: delegate-task.mjs describe ROOT STEP | assemble ROOT BRIEF_JSON NEW_OUTPUT_DIR | prepare|render ROOT INPUT_JSON'
     if (mode === '--help') process.stdout.write(usage + '\n')
     else {
-      if (!['describe','assemble','prepare','render'].includes(mode) || !root || !input || extra.length || Boolean(output) !== ['describe','assemble'].includes(mode)) throw new Error(usage)
+      if (!['describe','assemble','prepare','render'].includes(mode) || !root || !input || extra.length || Boolean(output) !== (mode === 'assemble')) throw new Error(usage)
       const value = mode === 'describe' ? input : JSON.parse(readFileSync(input, 'utf8'))
-      const result = mode === 'describe' ? describeStep(root, value, output )
+      const result = mode === 'describe' ? describeStep(root, value)
         : mode === 'assemble' ? assembleTask(root, value, output )
         : mode === 'prepare' ? preparePacket(root, value) : renderPacket(root, value)
       process.stdout.write(typeof result === 'string' ? result : JSON.stringify(result, null, 2) + '\n')
