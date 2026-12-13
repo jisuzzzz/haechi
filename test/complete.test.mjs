@@ -497,3 +497,26 @@ test('validates outcome input and the saved outcome record', t => {
   writeFileSync(join(directory, file), JSON.stringify({ ...ledger, outcomes: [{ ...ledger.outcomes[0], dropped: null }] }))
   assert.equal(run().code, 2)
 })
+
+test('keeps a branch reproduction when merging the default branch moves the base', t => {
+  const { write, git, run } = fixture(t)
+  assert.equal(run('outcome', 'add', 'empty-list', 'An empty filter result shows a message.', '--bug').code, 0)
+  assert.equal(contains(run, 'panel.txt', 'No tasks match').run, 'failed')
+  const before = run().base
+  git('checkout', '-q', 'main')
+  write('other.txt', 'Change on the default branch\n')
+  git('add', 'other.txt')
+  git('commit', '-qm', 'Default branch change')
+  git('checkout', '-q', 'task')
+  git('merge', '-q', '--no-edit', 'main')
+  write('panel.txt', 'No tasks match\n')
+  reviewAndVerify(run, 'panel.txt', 'No tasks match\n')
+  assert.notEqual(run().base, before)
+  assert.equal(run('evidence', 'empty-list', 'pass', 'The message appears.').code, 0)
+  assert.equal(contains(run, 'panel.txt', 'No tasks match').run, 'pass')
+  const report = run()
+  assert.equal(report.status, 'completed')
+  assert.equal(outcome(report, 'empty-list').reproduction, 'command')
+  // An explicit base, as used when committing directly on the default branch, keeps its own record.
+  assert.deepEqual(run('--base', 'main').outcomes, [])
+})

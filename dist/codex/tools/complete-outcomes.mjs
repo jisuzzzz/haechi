@@ -25,9 +25,9 @@ const text = (value         , label        ) => nonempty(value) ? value : fail(`
 const strings = (list         ) => Array.isArray(list) && list.every(item => typeof item === 'string')
 const record = (value         )                                   => !!value && typeof value === 'object' && !Array.isArray(value)
 
-// One ledger per base and branch, so a later task in the same worktree starts without earlier outcomes.
-export const ledgerPath = (directory        , base               , branch        ) =>
-  join(directory, 'implementation-outcomes', digest(JSON.stringify([base, branch])) + '.json')
+// One ledger per scope, so a later task in the same worktree starts without earlier outcomes.
+export const ledgerPath = (directory        , scope                   ) =>
+  join(directory, 'implementation-outcomes', digest(JSON.stringify(scope)) + '.json')
 
 function validOutcome(value         ) {
   if (!record(value)) return false

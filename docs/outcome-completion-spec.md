@@ -32,7 +32,7 @@ All commands run from the product checkout, like the existing ones, and accept `
 
 `outcome` and `reproduce` work on an empty diff so that a defect can be reproduced before the first edit. `evidence`, `reuse` and the completion check still hold an empty change.
 
-Outcomes are stored under the worktree's Git metadata, one record per comparison base and branch, so a later task on another branch starts without earlier outcomes. A reproduction command that cannot start is recorded as `incomplete` and does not count as a failure. Commands that change the outcome record are not meant to run concurrently; a later write replaces an earlier one.
+Outcomes are stored under the worktree's Git metadata, one record per branch, so a later task on another branch starts without earlier outcomes. A moved base, such as after merging the default branch into the task branch, keeps the record: evidence from before becomes stale, and reproductions from before the repair still count. An explicit `--base`, used when committing directly on the default branch, or a detached HEAD scopes the record by base as well. A reproduction command that cannot start is recorded as `incomplete` and does not count as a failure. Commands that change the outcome record are not meant to run concurrently; a later write replaces an earlier one.
 
 ## Completion rule
 
@@ -60,6 +60,7 @@ Checked by `test/complete.test.mjs`:
 - A manual reproduction recorded after the outcome's evidence is refused.
 - `check` on an empty diff holds `no-changes` and still lists the outcomes.
 - Outcomes declared on one branch do not appear on another branch in the same worktree.
+- A bug reproduction recorded before merging the default branch into the task branch still completes the outcome after the merge; an explicit `--base` uses a separate record.
 - A manual reproduction completes a bug outcome and is labeled `manual`.
 - A dropped outcome does not hold completion and stays in the report with its reason.
 - Existing review and verification holds keep their reasons and order.

@@ -189,7 +189,9 @@ function main(argv: string[]) {
   const cwd = process.cwd()
   const { reviewPath, branch, empty, ...change } = snapshot(cwd, options.base, options.patch)
   const verificationDirectory = dirname(reviewPath)
-  const outcomes = ledgerPath(verificationDirectory, change.base, branch)
+  // A task branch keeps its outcomes when its base moves, for example after merging the default branch, so a
+  // reproduction from before the repair survives. An explicit base or a detached HEAD also scopes by base.
+  const outcomes = ledgerPath(verificationDirectory, options.base === undefined && branch ? [branch] : [change.base, branch])
   const currentDiff = () => snapshot(cwd, options.base, false).diff
   const report = (status: string, fields = {}) => console.log(JSON.stringify({ status, ...change, ...fields }))
   const hold = (reason: string, fields = {}) => {
