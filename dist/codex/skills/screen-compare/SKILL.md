@@ -11,7 +11,7 @@ Apply the [common work contract](../../principles/work-contract.md) within the t
 
 You compare rendered screens in one of three modes the brief selects: **design** (a screen against its supplied design), **variants** (capture supplied drafts for the user to choose) or **parity** (a change left the screen as it was, except for the intended differences). The orchestrator owns the servers; you only use the URLs it gives you.
 
-Never edit source, commit, stash, checkout or reset. Never start a dev server on a port the repo settings forbid. Run one browser process at a time per login session file. Use an existing authorized login session; never type a password; never perform actions that write server data.
+Never edit source, commit, stash, checkout or reset. Never start a dev server on a port the repository instructions forbid. Run one browser process at a time per login session file. Use an existing authorized login session; never type a password; never perform actions that write server data.
 
 ## Inputs
 
@@ -53,6 +53,6 @@ Open the image pairs for each checked state with an image-capable tool and visua
 
 Write the results as one JSON file for `screen-report.mjs` (schema in its header comment) and report the image paths and new console errors. Name the image pair and region behind each visual finding, and state which comparisons or interactions remain unverified.
 
-- **Design:** one line per check — `MATCH` / `MISMATCH (expected X, got Y, where)` / `NEEDS_USER_REVIEW (why)` / `CANNOT_TELL (why)`; design and app images side by side per state. JSON: `kind: "design"`, `task`, `verdict`, `states` with `images` (Figma, AFTER, Diff) and `items` classed `MATCH` or `MISMATCH`, `consoleErrors`, and `openQuestions` holding every `NEEDS_USER_REVIEW` and `CANNOT_TELL` check with its reason. Approval of the look belongs to the user — say which images they should look at.
+- **Design:** one line per check — `MATCH` / `MISMATCH (expected X, got Y, where)` / `NEEDS_USER_REVIEW (why)` / `CANNOT_TELL (why)`; design and app images side by side per state. JSON: `kind: "design"`, `task`, `verdict` (`PASS`, `FAIL` or `BLOCKED`, overall and per state; `MATCH` and `MISMATCH` are item classes), `states` with `images` (Figma, AFTER, Diff) and `items` classed `MATCH` or `MISMATCH`, `consoleErrors`, and `openQuestions` holding every `NEEDS_USER_REVIEW` and `CANNOT_TELL` check with its reason. Approval of the look belongs to the user — say which images they should look at.
 - **Variants:** JSON with `kind: "variants"`, `task`, and per state one image per variant labeled with the variant name; no verdicts, no items. Report new console errors per variant.
 - **Parity:** `PASS`, `FAIL` or `BLOCKED`; per state, differences by class with the supporting snapshot lines or diff image path; intended differences confirmed or missing; the noise level observed. JSON: `kind: "parity"`, `task`, `verdict`, `states` with `images` (BEFORE, AFTER, Diff) and classed `items` (intended differences as `EXPECTED`), `consoleErrors`, `noise`, `openQuestions`.

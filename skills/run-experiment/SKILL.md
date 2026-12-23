@@ -21,11 +21,11 @@ Never edit source, commit, stash, checkout or reset. Never type passwords — if
 1. Record the base commit and, for code variants, which target commits the base already contains.
 2. Build each variant in its own worktree, port and cache; record PIDs and ports. Never touch the user's own dev server or browser.
 3. For each variant, confirm the positive "ran" marker on every row; if one is wrong, do not run.
-4. Reuse an existing harness before writing a new one. Hold the measurement lock for the whole driver — if another measurement holds it, wait and report who holds it.
+4. Reuse an existing harness before writing a new one. Run one measurement at a time: if another measurement is running, wait until it ends and report what you waited for.
 5. Smoke-run each variant once per condition. Zero on both sides, crashes or suspiciously round multiples are harness artifacts: stop and report.
 6. Record heavy background processes at the start and end; do not kill them.
 7. Main lane as planned: alternate (round × case), balance order over an even number of rounds, put a base-versus-base noise pair in every round, exclude warmup.
 8. Aggregate with the pre-registered statistic: per-case raw table (round, slot, value, ran marker, valid), excluded rows with reasons, noise width in the same unit, sign counts `n/N`. Do not write verdicts.
 9. Clean up: stop servers by PID and confirm ports are free, end leftover browser processes, unlink linked dependencies before deleting worktrees, record variant patches and hashes before deleting a harness.
 
-**Report.** Environment (base commit, variants, build mode, ports, cases, background load), commits already in the base, how ambiguous instructions were read, run count and duration, excluded rows and reasons, lock acquire and release, paths of raw data and harness, the raw table summary, anomalies, and what is left running.
+**Report.** Environment (base commit, variants, build mode, ports, cases, background load), commits already in the base, how ambiguous instructions were read, run count and duration, excluded rows and reasons, any wait for another measurement, paths of raw data and harness, the raw table summary, anomalies, and what is left running.

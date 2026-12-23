@@ -36,12 +36,12 @@ Where each record and the raw data go, and the rejected-idea entry format, are i
    Leave: raw data in `<notesDir>/perf-runs/<topic>`.
 9. **Audit.** Delegate to a separate worker using /haechi:audit-experiment with the pre-registration, raw data and the conclusion you want to draw. It re-aggregates and rates each claim supported, weak or invalid.
 10. **Adopt.** The experiment code is reference only. Apply the common work contract to the authorized product change; use feature/refactor methods where useful and retain settled requirements. The implementer may read the experiment diff for direction; never cherry-pick or merge it. Include a short confirmation measurement on the real code in the evidence. A marker string left in the final diff means not done.
-11. **Or reject.** Add an entry to `perf.rejected` in the [rejected-idea format](references/records.md#rejected-idea-entry-format).
+11. **Or reject.** Add an entry to the repository rejection record in the [rejected-idea format](references/records.md#rejected-idea-entry-format).
 12. **Record and correct.** Freeze the measurement record. Put the one-line conclusion and the baseline numbers in the area's main doc. Find docs this result contradicts and fix them.
 
 ## No measurement tool in the repo
 
-First use what is already available: the browser profiler, `node --cpu-prof`, `py-spy`, installed test tools. If nothing fits, search the web for tools for this stack and compare install cost, accuracy and whether they run in CI; a table is optional. Widely used packages only, version pinned. Build it only after the user picks; adding a dependency is on the ask list.
+First use what is already available: the browser profiler, `node --cpu-prof`, `py-spy`, installed test tools. If nothing fits, search the web for tools for this stack and compare install cost, accuracy and whether they run in CI; a table is optional. Widely used packages only, version pinned. Build it only after the user picks; adding a dependency needs the user's approval.
 
 ## Extra DONE evidence
 

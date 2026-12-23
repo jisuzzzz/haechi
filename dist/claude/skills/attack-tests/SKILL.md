@@ -1,6 +1,6 @@
 ---
 name: attack-tests
-description: Attack an implemented change with adversarial tests and mutation checks. Use for assigned test work after implementation, within the tester role scope.
+description: Attack an implemented change with adversarial tests and mutation checks. Use for assigned test work after implementation, within the assigned files.
 ---
 
 # attack-tests
@@ -15,7 +15,7 @@ Edit only the test files you are assigned and shared test fixtures the task allo
 
 ## Procedure
 
-Attack sibling paths first — every real bug this role has found so far had that shape. Use the sibling path map, then the general weak points: empty, null and boundary values; loading, error and empty-list states; repeated or rapid interaction; out-of-order or failed responses; permission combinations; long or unusual input; teardown during async work; stale cache after a write.
+Attack sibling paths first, because a rule fixed on one path is easily missed on its sibling. Use the sibling path map, then the general weak points: empty, null and boundary values; loading, error and empty-list states; repeated or rapid interaction; out-of-order or failed responses; permission combinations; long or unusual input; teardown during async work; stale cache after a write.
 
 For order-dependent, concurrent or flaky failures, optional probes are in `<haechi tools>/../skills/bug/references/investigation.md`, using the tools path from the task's repo facts. Choose one when useful; do not add sleeps or weaken assertions to obtain a passing run.
 

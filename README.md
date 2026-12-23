@@ -131,7 +131,7 @@ The document skill reuses browser helpers or temporary Playwright scripts for ca
 
 Keep shared rules such as forbidden commands, test scope and sensitive-data handling in the repository's existing instructions, for example `AGENTS.md`. Keep runnable commands in the project's existing scripts. Use [`/haechi:setup`](skills/setup/SKILL.md) for optional diagnostics.
 
-Git commands use the repository's branch policy, remote information and PR/MR templates. Keep personal preferences such as `notesDir` and `openReports` in `~/.haechi/user.json`.
+Git commands use the repository's branch policy, remote information and PR/MR templates. Keep personal preferences such as `notesDir` in `~/.haechi/user.json`.
 
 To migrate an existing `.haechi.json`, move its shared rules to repository instructions. Pass Python test mappings and custom test commands to the [default verifier](docs/python-backends.md). Pass protected branches and a teardown script to the cleanup tool if the repository uses them. Pass generated and test directory exclusions as Git pathspecs to the logic-line counter. Haechi no longer reads `.haechi.json`.
 

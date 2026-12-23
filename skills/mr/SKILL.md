@@ -11,7 +11,7 @@ Follow the repository instructions and templates. "MR" below means a GitLab merg
 
 - The user asked for the MR ("/haechi:mr", "open an MR"): that approves pushing the branch and creating this MR. Do not ask again.
 - You reached this step on your own, at the end of a task: ask first. Show the branch, the target, the title and the reviewer.
-- Visible UI changes: the session rules require showing the screen to the user before the push. Check that it happened. If not, do that first.
+- Visible UI changes: the [common work contract](../../principles/work-contract.md) requires showing the checked screen to the user before the push. Check that it happened. If not, do that first.
 
 ## 1. Analyze
 

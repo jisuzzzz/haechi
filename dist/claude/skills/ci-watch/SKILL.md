@@ -5,11 +5,11 @@ description: Watches a GitLab merge request's CI pipeline in the background, set
 
 # Watch CI and fix it
 
-The session that opened the MR fixes its CI, because it knows the intent. The tool waits; the session decides and fixes. The ask list and DONE rules are in the session rules.
+The session that opened the MR fixes its CI, because it knows the intent. The tool waits; the session decides and fixes. Actions that need approval are in the AUTHORIZATION section of the session rules; completion follows the [common work contract](../../principles/work-contract.md).
 
 Approval: watching needs none. The first fix push needs the user's yes, unless the user themself asked to watch CI (/haechi:ci-watch, "watch CI") — continuing here after /haechi:mr on your own does not count, and auto-merge authorization covers only auto-merge. After one yes, later fix pushes to the same MR are covered.
 
-GitLab only. Resolve the host from repository instructions or the remote URL; confirm an unfamiliar host through its project CLI. Check the selected host's authentication when starting the watcher, reusing current successful evidence. On GitHub say that CI watching is not available in v0 yet, and stop.
+GitLab only. Resolve the host from repository instructions or the remote URL; confirm an unfamiliar host through its project CLI. Check the selected host's authentication when starting the watcher, reusing current successful evidence. On GitHub, say that this skill does not support CI watching there, and stop.
 
 The haechi tools folder is two levels above this skill's folder (`<this skill's folder>/../../tools/`). Run tools with `node`, from inside the repo.
 
@@ -61,7 +61,7 @@ Stop without fixing, and report the job, the cause, what you tried and why it di
 ## 5. After merge
 
 1. Read the merged MR's target branch, then from the main checkout run `node <tools>/cleanup-merged.mjs <branch> --base <target>`. Pass `--protected <branch>` for each additional protected branch and `--teardown <script>` if the main worktree instructions require it. The command lists the plan.
-2. Show its to-delete and skipped lines, and ask once — deleting is an ask item.
+2. Show its to-delete and skipped lines, and ask once — deleting needs the user's approval.
 3. On yes rerun the same command with `--yes` and report the result in one line. Stop any dev servers this task started.
 
 Never run `git worktree remove --force` by hand: links inside a worktree can lead the deletion into the main checkout. The script unlinks them first.

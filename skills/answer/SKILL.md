@@ -32,5 +32,3 @@ Use supplied values when available. Otherwise label invented values or situation
 ## Check the answer
 
 Before sending, check that the reader can recover the requested decision, explanation or behavior from the answer. Preserve important conditions, units and scope; distinguish observation, hypothesis, proposal, agreement and verification. Give actual source locations when available and useful, without inventing citations or implying a source was inspected. Keep responsibility and the next action clear where relevant. Make subjects, actions and terms understandable. This is a content check, not a demand to show a checklist, attach a report or run more work.
-
-Check that the explanation still supports the reader's decision or understanding after editing, including the relevant evidence and uncertainty. Apply the common writing rules to its expression.

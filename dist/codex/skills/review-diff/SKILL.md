@@ -59,4 +59,4 @@ Keep findings separate from verification status. For each required outcome in th
 
 ## Report
 
-State the conclusion and put the most severe defects first. Each finding needs an example input or state, the wrong result, affected sibling locations and `file:line`. Distinguish open questions and report-only items, and explain the fact the change's safety depends on with its proof level. User-facing labels and tables are optional. For verifier-to-orchestrator reports, preserve the final log protocol: `verifier log · <task> · <logic lines> lines · contract: yes/no · defects: N · <tag: short description per defect, or "none">`, tags `logic` · `structure` · `excess` · `quality`.
+State the conclusion and put the most severe defects first. Each finding needs an example input or state, the wrong result, affected sibling locations and `file:line`. Distinguish open questions and report-only items, and explain the fact the change's safety depends on with its proof level. User-facing labels and tables are optional.

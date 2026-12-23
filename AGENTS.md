@@ -12,7 +12,7 @@ Use Node.js 24 for the Cloud development environment. Run `npm run check` to ver
 
 Run type checking with `npm run typecheck`. Tests are under `test/`. The build generates `dist/claude` and `dist/codex`. Exclude those directories and `test/` from logic-line counts using Git exclusion pathspecs.
 
-When continuing the Cloud migration, start with `docs/cloud-handoff-2026-10-30.md`. It summarizes decisions, current status, verification and remaining work, with links to the design and historical carryover. Current repository rules take precedence over historical notes.
+For background on the Cloud migration, read `docs/cloud-handoff-2026-10-30.md`. It records decisions, status, verification and remaining work as of 2026-10-30, with links to the design and historical carryover. Current repository rules take precedence over historical notes.
 
 ### Git workflow
 
