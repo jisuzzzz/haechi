@@ -101,7 +101,7 @@ A single caller does not make a file or abstraction wrong. Separation should cla
 ## Settings
 
 - Repository instructions supply execution policy and paths. Project scripts own runnable commands and can pass structured values directly to tools. `count-logic-lines.mjs` accepts Git pathspecs such as `:(exclude)dist`.
-- `~/.haechi/user.json`: `notesDir` for files that must stay out of the repo (requests to other teams, raw measurements, screen reports, login sessions for screen checks) and `openReports` for opening reports automatically. Updates preserve unknown existing keys.
+- `~/.haechi/user.json`: `notesDir` for files that must stay out of the repo (requests to other teams, raw measurements, screen reports, login sessions for screen checks). Updates preserve unknown existing keys.
 
 ## Optional diagnostics
 

@@ -14,4 +14,4 @@ Run the relevant read-only tools from the plugin's `tools/` folder, two levels a
 
 Report the applicable settings, their sources and any details the user asked to check that remain unresolved. Detection supplies candidates. When asked to verify a command, run the smallest relevant check permitted by repository instructions and inspect whether it exercised the intended files or tests.
 
-Leave the repository untouched during diagnostics. If the user explicitly asks to save personal preferences, update only `~/.haechi/user.json` and preserve its other keys. Personal preferences include `notesDir` for files kept outside repositories and `openReports` for opening screen reports automatically.
+Leave the repository untouched during diagnostics. If the user explicitly asks to save personal preferences, update only `~/.haechi/user.json` and preserve its other keys. Personal preferences include `notesDir` for files kept outside repositories.

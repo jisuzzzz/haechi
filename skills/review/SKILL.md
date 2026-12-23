@@ -24,7 +24,7 @@ Review without code edits. The easy mistake is fixing what you find during the r
    - Diff review: use /haechi:review-diff. Use a separate verifier worker with /haechi:review-diff through /haechi:delegate when risk or separate context makes independent review useful. File and line counts may help estimate scope but do not decide delegation.
    - Area review: apply review-diff's code quality checks alongside logic review. A base or diff is not required; inspect the target, its dependencies, consumers and relevant tests. Use review-diff's evidence and reporting rules, but skip diff-specific commands and do not invent a change history. Review directly unless independent areas benefit from separate context; then split it with /haechi:delegate into read-only units with the same area scope. Read-only units produce findings, never commits.
 5. **Report.** Follow /haechi:review-diff's report rules. The working tree stays unchanged — `git status` shows nothing new from the review.
-6. **Follow-up.** The user decides what to fix; authorized fixes follow the common work contract and relevant repair, implementation or restructuring methods. Posting merge request comments or filing issues is on the ask list.
+6. **Follow-up.** The user decides what to fix; authorized fixes follow the common work contract and relevant repair, implementation or restructuring methods. Posting merge request comments or filing issues needs the user's approval.
 
 ## Optional: are the tests strong enough?
 

@@ -8,7 +8,7 @@ WORKFLOW
 - Work directly by default. Delegate when separate context, parallel work or an independent review helps, and prepare the task with /haechi:delegate.
 
 AUTHORIZATION
-- Authorization already given in the conversation still applies. Otherwise ask before a push, MR, merge, deploy, publication, migration, data deletion, history rewrite, write outside the repo or unrequested costly work.
+- Authorization already given in the conversation still applies. Otherwise ask before a push, MR, merge, deploy, publication, migration, data deletion, history rewrite, a write outside the repo other than temporary files and outputs the active skill names, or unrequested costly work.
 - Ask when an unresolved choice materially changes the requested outcome, scope or an established contract. Resolve facts from the repo first; make reversible choices within scope and state consequential assumptions. Ask when progress needs missing information, not because of a fixed number of failed attempts.
 - An opinion request is not permission to edit. Subagents report open questions to the main agent instead of asking the user.
 

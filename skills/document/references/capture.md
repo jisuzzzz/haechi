@@ -1,6 +1,6 @@
 # Capture actual evidence and attach numbered regions
 
-For an empty Failed list, capture the count and list in one viewport. Mark the count as 1 and the list as 2. In the document explain what is inconsistent, link the untouched original, and ask the owning team to confirm the suspected cause. This is the shared capture procedure for documents, and `worker with /haechi:screen-compare`; collecting an attachment does not require running a design or parity comparison.
+For an empty Failed list, capture the count and list in one viewport. Mark the count as 1 and the list as 2. In the document explain what is inconsistent, link the untouched original, and ask the owning team to confirm the suspected cause. This is the shared capture procedure for documents and for workers using /haechi:screen-compare; collecting an attachment does not require running a design or parity comparison.
 
 ## Choose an available capture method
 
@@ -19,7 +19,7 @@ For example, use Claude in Chrome's GIF tool only when it is exposed and support
 
 Use the provided app URL or the project's established run command and the method selected above. Before writing a script, read repository instructions and relevant browser tests. Reuse a helper that reaches the required state; otherwise write a temporary Playwright script using the project's installed browser tooling. Remove temporary scripts after collecting results unless the user asked to keep a reusable reproduction.
 
-Use an existing authorized login session; do not place passwords or session secrets in the document. Keep the check read-only under the existing screen-checker constraints. A reproduction that changes server data needs an appropriately authorized test environment; collecting evidence does not grant production mutation authority. The main session owns any server it starts and cleans up temporary resources.
+Use an existing authorized login session; do not place passwords or session secrets in the document. Keep the check read-only: do not perform actions that write server data. A reproduction that changes server data needs an appropriately authorized test environment; collecting evidence does not grant production mutation authority. The main session owns any server it starts and cleans up temporary resources.
 
 Follow the recorded steps and confirm the target state before saving the PNG. Record URL, environment, build/revision if known, timestamp, viewport, reproduction steps and the observed result. State unknown values as unknown. Preserve the unmodified PNG. Avoid capturing unrelated private content; if redaction is needed, keep the protected original in its authorized location and label the shareable copy as redacted. Do not attach restricted originals to a wider audience.
 
